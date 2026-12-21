@@ -129,20 +129,20 @@ html.khoa #khoa{display:block}
 
     <label class="f" for="area">Diện tích</label>
     <div class="row">
-      <input type="number" id="area" name="area" inputmode="decimal" placeholder="VD: 150">
+      <input type="text" id="area" name="area" inputmode="decimal" autocomplete="off" placeholder="VD: 150">
       <select class="unit" id="areaUnit" name="areaUnit" aria-label="Đơn vị diện tích">
         <option value="m²">m²</option><option value="sào">sào</option><option value="ha">ha</option>
       </select>
     </div>
 
     <label class="f" for="front">Mặt tiền <small>(mét, không có thì bỏ trống)</small></label>
-    <input type="number" id="front" name="front" inputmode="decimal" placeholder="VD: 5">
+    <input type="text" id="front" name="front" inputmode="decimal" autocomplete="off" placeholder="VD: 5">
   </section>
 
   <section class="card">
     <h2><b>2</b> Giá bán</h2>
     <div class="row">
-      <input type="number" id="price" name="price" inputmode="decimal" placeholder="VD: 1,85" aria-label="Giá">
+      <input type="text" id="price" name="price" inputmode="decimal" autocomplete="off" placeholder="VD: 1,85" aria-label="Giá">
       <select class="unit" id="priceUnit" name="priceUnit" aria-label="Đơn vị giá">
         <option value="tỷ">tỷ</option><option value="triệu">triệu</option>
       </select>
@@ -179,7 +179,7 @@ html.khoa #khoa{display:block}
   <section class="card">
     <h2><b>4</b> Giấy tờ</h2>
     <div class="chips" id="legal"></div>
-    <label class="f" for="status" style="margin-top:14px">Tình trạng</label>
+    <label class="f" style="margin-top:14px">Tình trạng</label>
     <div class="chips" id="statusChips"></div>
 
     <label class="f">Ảnh sổ hồng <small>(không đăng lên web, chỉ Huy xem)</small></label>
@@ -220,8 +220,8 @@ html.khoa #khoa{display:block}
 </section>
 
 <section id="done" class="card" aria-live="polite">
-  <h2>Gần xong rồi bác ơi</h2>
-  <p class="muted">Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.</p>
+  <h2 id="doneTitle">Gần xong rồi bác ơi</h2>
+  <p class="muted" id="doneSub">Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.</p>
 
   <div class="step" id="s1"><b>1</b><div>
     <p>Gửi thông tin lô đất. Bấm nút, chọn <strong>Zalo</strong>, chọn <strong>Huy</strong>.</p>
@@ -248,7 +248,7 @@ html.khoa #khoa{display:block}
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ban-do.js?v=20261221i"></script>
+<script src="ban-do.js?v=20261222a"></script>
 
 <script>
 (function(){
@@ -278,9 +278,12 @@ html.khoa #khoa{display:block}
   function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2600)}
   function val(n){var el=document.querySelector('[name="'+n+'"]:checked');return el?el.value:""}
   function num(s){s=String(s||"").trim().replace(/\s/g,"");if(!s)return null;
-    // chấp nhận 1,85 hoặc 1.85; 1.500 (nghìn) cũng hiểu là 1500
-    if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
-    s=s.replace(",",".");var n=parseFloat(s);return isFinite(n)?n:null}
+    // chấp nhận 1,85 hoặc 1.85; 1.500 hoặc 1.500,5 (dấu chấm ngăn nghìn kiểu VN)
+    if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");
+    else if(/^\d{1,3}(,\d{3})+\.\d+$/.test(s))s=s.replace(/,/g,"");
+    s=s.replace(",",".");
+    if((s.match(/\./g)||[]).length>1)return null;
+    var n=parseFloat(s);return isFinite(n)&&n>0?n:null}
 
   /* ---- Lưu nháp để không mất chữ khi lỡ thoát ---- */
   var FIELDS=["title","area","areaUnit","front","price","priceUnit","location","maps","description"];
@@ -421,6 +424,9 @@ html.khoa #khoa{display:block}
       $("err-title").classList.add("show");$("title").focus();return;
     }
     $("err-title").classList.remove("show");
+    if($("area").value.trim()&&num($("area").value)===null){toast("Diện tích chưa đúng dạng số (VD: 150 hoặc 1.500).");$("area").focus();return}
+    if($("front").value.trim()&&num($("front").value)===null){toast("Mặt tiền chưa đúng dạng số (VD: 5 hoặc 5,5).");$("front").focus();return}
+    if(!$("deal").checked&&$("price").value.trim()&&num($("price").value)===null){toast("Giá bán chưa đúng dạng số (VD: 1,85 hoặc 850).");$("price").focus();return}
     if(bando.unfinished()){toast("Ranh lô chưa xong. Bác vẽ tiếp hoặc bấm Bỏ ranh nhé.");$("bando").scrollIntoView({block:"center"});return}
     var bytes=photos.concat(so).reduce(function(s,p){return s+p.blob.size},0)*4/3;
     if(bytes>19e6){toast("Nhiều ảnh quá, gửi không nổi. Bác bỏ bớt vài ảnh nhé.");return}
@@ -471,27 +477,37 @@ html.khoa #khoa{display:block}
       location:$("location").value.trim(),lat:gps?gps.lat:null,lng:gps?gps.lng:null,maps:$("maps").value.trim(),
       legal:val("legal"),status:val("status")||"Đang bán",description:$("description").value.trim(),photos:list,polygon:poly,soHong:all.slice(photos.length)}})
   }
-  function showZalo(){
+  var publishing=false;
+  function showZalo(failed){
     $("posted").style.display="none";
+    $("doneTitle").textContent=failed?"Chưa đăng thẳng lên web được":"Gần xong rồi bác ơi";
+    $("doneSub").textContent=failed?"Mạng yếu hoặc có lỗi. Bác gửi qua Zalo cho Huy theo 2 bước dưới đây nhé:":"Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.";
+    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent="Còn 1 bước nữa thôi bác.";
     $("preview").textContent=compose();
     $("s2").style.display=photos.length+so.length?"":"none";
-    $("done").classList.add("show");
+    $("s1").classList.remove("ok");$("s2").classList.remove("ok");
+    $("done").classList.add("show");window.scrollTo(0,0);
   }
   function publish(){
+    if(publishing)return;
+    publishing=true;
+    $("postedOk").style.display="none";
+    $("postedTitle").textContent="Đang đăng lên web…";
+    $("postedMsg").textContent="Bác chờ chút, đang gửi ảnh. Đừng tắt trang nhé.";
     $("f").style.display="none";$("sendBar").style.display="none";$("posted").style.display="";
     $("top-title").textContent="Đăng lô đất";$("top-sub").textContent="";window.scrollTo(0,0);
     payload().then(function(d){
       return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()});
     }).then(function(r){
+      publishing=false;
       if(!r||!r.ok)throw new Error(r&&r.error||"loi");
       try{localStorage.removeItem(KEY)}catch(e){}
       $("postedTitle").textContent="Xong rồi bác ơi! Lô "+r.id+" đã lên web";
       $("postedMsg").textContent="Khoảng 2 phút nữa mở web là thấy."+(r.hasLocation?"":" Lô này chưa có vị trí nên chưa hiện trên web, Huy thêm vị trí xong là hiện.");
       $("viewLot").href="/?lo="+encodeURIComponent(r.id);$("postedOk").style.display="";
     }).catch(function(){
-      $("postedTitle").textContent="Chưa đăng được";
-      $("postedMsg").textContent="Mạng yếu hoặc có lỗi. Bác gửi qua Zalo cho Huy theo 2 bước dưới đây nhé.";
-      showZalo();
+      publishing=false;
+      showZalo(true);
     });
   }
   $("newOne2").addEventListener("click",function(){location.reload()});

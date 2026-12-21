@@ -127,14 +127,17 @@
     im.onload=function(){URL.revokeObjectURL(u);ok(im)};im.onerror=function(){URL.revokeObjectURL(u);no(new Error("Ảnh hỏng"))};im.src=u;
   })}
   function readSo(blob,expectM2){
-    var worker=null,timer;
+    var worker=null,timer,dead=false;
     var job=Promise.all([lib("tesseract"),lib("proj4")]).then(function(){
       return window.Tesseract.createWorker("eng",1,{logger:function(){}});
     }).then(function(w){
+      if(dead){w.terminate();return null}
       worker=w;
       function pass(src){
+        if(dead)return Promise.resolve(null);
         return w.setParameters({tessedit_char_whitelist:"0123456789., ",tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"})
-          .then(function(){return w.recognize(src,{rotateAuto:true})}).then(function(r){
+          .then(function(){return dead?null:w.recognize(src,{rotateAuto:true})}).then(function(r){
+            if(!r||dead)return null;
             var rows=parseCorners(r.data.text);
             return checkRows(rows,expectM2)?toWgs(rows):null;
           });
@@ -142,7 +145,7 @@
       return loadImg(blob).then(function(im){return pass(clean(im))}).then(function(p){return p||pass(blob)});
     });
     var limit=new Promise(function(_,no){timer=setTimeout(function(){no(new Error("Quá lâu"))},90000)});
-    function end(){clearTimeout(timer);if(worker)worker.terminate()}
+    function end(){dead=true;clearTimeout(timer);if(worker){worker.terminate();worker=null}}
     return Promise.race([job,limit]).then(function(p){end();return p},function(e){end();throw e});
   }
 
