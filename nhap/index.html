@@ -101,7 +101,7 @@ html.khoa #khoa{display:block}
 <header>
   <div class="eyebrow">CTV Nhà Đất La Gi</div>
   <h1 id="top-title">Nhập lô đất mới</h1>
-  <p id="top-sub">Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới để gửi qua Zalo.</p>
+  <p id="top-sub">Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới là lô tự hiện lên web.</p>
 </header>
 <p id="khoa">Trang này dành riêng cho bác Vũ. Bác mở lại bằng đúng đường link Huy đã gửi nhé.</p>
 
@@ -176,6 +176,15 @@ html.khoa #khoa{display:block}
   </section>
 </form>
 
+<section id="posted" class="card" aria-live="polite" style="display:none">
+  <h2 id="postedTitle">Đang đăng lên web…</h2>
+  <p class="muted" id="postedMsg">Bác chờ chút, đang gửi ảnh. Đừng tắt trang nhé.</p>
+  <div id="postedOk" style="display:none">
+    <a class="btn btn-red" id="viewLot" href="/" target="_blank" rel="noopener" style="margin-top:16px">Xem lô trên web</a>
+    <button type="button" class="btn btn-line" id="newOne2" style="margin-top:10px">Nhập lô khác</button>
+  </div>
+</section>
+
 <section id="done" class="card" aria-live="polite">
   <h2>Gần xong rồi bác ơi</h2>
   <p class="muted">Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.</p>
@@ -201,7 +210,7 @@ html.khoa #khoa{display:block}
 </main>
 
 <div class="send" id="sendBar"><div class="in">
-  <button type="button" class="btn btn-red" id="go">Xong, gửi cho Huy</button>
+  <button type="button" class="btn btn-red" id="go">Xong, đăng lô này lên web</button>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -333,6 +342,7 @@ html.khoa #khoa{display:block}
       $("err-title").classList.add("show");$("title").focus();return;
     }
     $("err-title").classList.remove("show");
+    if(API_URL.indexOf("https://")===0){publish();return}
     $("preview").textContent=compose();
     $("s2").style.display=photos.length?"":"none";
     $("s1").classList.remove("ok");$("s2").classList.remove("ok");
@@ -342,7 +352,7 @@ html.khoa #khoa{display:block}
   });
   $("back").addEventListener("click",function(){
     $("done").classList.remove("show");$("f").style.display="";$("sendBar").style.display="";
-    $("top-title").textContent="Nhập lô đất mới";$("top-sub").textContent="Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới để gửi qua Zalo.";
+    $("top-title").textContent="Nhập lô đất mới";$("top-sub").textContent="Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới là lô tự hiện lên web.";
   });
   $("newOne").addEventListener("click",function(){
     try{localStorage.removeItem(KEY)}catch(e){}
@@ -367,6 +377,42 @@ html.khoa #khoa{display:block}
       toast("Máy này không gửi ảnh từ đây được. Bác gửi ảnh thẳng trong Zalo nhé.");
     }
   });
+
+  /* ---- Đăng thẳng lên web (Google Apps Script). Lỗi thì chuyển sang gửi Zalo ---- */
+  var API_URL="https://script.google.com/macros/s/AKfycbw9oO-OhutsVEt3TwVQ56O-YRzeGjk8Oww_WNmMP2sSDjps049c5Jr4GfeQE17TCoW_/exec";
+  function b64(blob){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.readAsDataURL(blob)})}
+  function payload(){
+    var key="";try{key=location.hash.slice(1)||localStorage.getItem("ctv-nhap-ma")||""}catch(e){key=location.hash.slice(1)}
+    return Promise.all(photos.map(function(p){return b64(p.blob)})).then(function(list){return {
+      key:key,title:$("title").value.trim(),type:val("type"),area:num($("area").value),areaUnit:$("areaUnit").value,
+      front:num($("front").value),price:num($("price").value),priceUnit:$("priceUnit").value,deal:$("deal").checked,
+      location:$("location").value.trim(),lat:gps?gps.lat:null,lng:gps?gps.lng:null,maps:$("maps").value.trim(),
+      legal:val("legal"),status:val("status")||"Đang bán",description:$("description").value.trim(),photos:list}})
+  }
+  function showZalo(){
+    $("posted").style.display="none";
+    $("preview").textContent=compose();
+    $("s2").style.display=photos.length?"":"none";
+    $("done").classList.add("show");
+  }
+  function publish(){
+    $("f").style.display="none";$("sendBar").style.display="none";$("posted").style.display="";
+    $("top-title").textContent="Đăng lô đất";$("top-sub").textContent="";window.scrollTo(0,0);
+    payload().then(function(d){
+      return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).then(function(r){return r.json()});
+    }).then(function(r){
+      if(!r||!r.ok)throw new Error(r&&r.error||"loi");
+      try{localStorage.removeItem(KEY)}catch(e){}
+      $("postedTitle").textContent="Xong rồi bác ơi! Lô "+r.id+" đã lên web";
+      $("postedMsg").textContent="Khoảng 2 phút nữa mở web là thấy."+(r.hasLocation?"":" Lô này chưa có vị trí nên chưa hiện trên web, Huy thêm vị trí xong là hiện.");
+      $("viewLot").href="/?lo="+encodeURIComponent(r.id);$("postedOk").style.display="";
+    }).catch(function(){
+      $("postedTitle").textContent="Chưa đăng được";
+      $("postedMsg").textContent="Mạng yếu hoặc có lỗi. Bác gửi qua Zalo cho Huy theo 2 bước dưới đây nhé.";
+      showZalo();
+    });
+  }
+  $("newOne2").addEventListener("click",function(){location.reload()});
 
   load();
 })();

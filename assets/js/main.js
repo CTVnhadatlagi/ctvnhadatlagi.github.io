@@ -34,7 +34,7 @@
   const fmtArea = (a) => (a == null ? "—" : a.toLocaleString("vi-VN") + " m²");
   const statusClass = (s) => (s === "Đã bán" ? "sold" : s === "Đã cọc" ? "deposit" : "");
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const img = (f) => (f ? "assets/img/" + encodeURIComponent(f) : "");
+  const img = (f) => (!f ? "" : /^https?:\/\//.test(f) ? esc(f) : "assets/img/" + encodeURIComponent(f));
 
   // ---------- Thông tin liên hệ ----------
   $$("[data-c]").forEach((el) => (el.textContent = CONTACT[el.dataset.c] || ""));
@@ -140,6 +140,7 @@
   }
 
   // ---------- Hiển thị ----------
+  const zaloLink = (label) => `<a class="zalo-link" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener">${esc(label).replace(/ /g, "\u00A0")}</a>`;
   function render() {
     const list = filtered();
     const total = LISTINGS.length;
@@ -151,9 +152,9 @@
     if (mapWrap) mapWrap.classList.toggle("solo", !total);
     if (mapCtrl) mapCtrl.resize();
 
-    $("#count-text").textContent = total
+    $("#count-text").innerHTML = total
       ? `${list.length} / ${total} lô đang hiển thị`
-      : `Đang chọn lọc thêm lô mới · Gọi ${CONTACT.phoneDisplay.replace(/ /g, "\u00A0")} để hỏi đất đang có nhé`;
+      : `Đang chọn lọc thêm lô mới · Nhắn ${zaloLink(`Zalo ${CONTACT.phoneDisplay}`)} để hỏi đất đang có nhé`;
 
     // Cập nhật khối lô và ghim trên bản đồ
     if (mapCtrl) mapCtrl.setLots(list);
@@ -165,15 +166,15 @@
           <b>${esc(x.title)}</b>
           <span class="price">${esc(fmtPrice(x.price))}</span><span class="muted">, ${esc(fmtArea(x.area))}, ${esc(x.location)}</span>
         </button>`).join("")
-      : `<div class="empty">${total ? "Chưa có lô nào khớp lựa chọn này." : "Lô mới đang được đưa lên dần.<br>Gọi <b>" + esc(CONTACT.phoneDisplay) + "</b> để hỏi đất đang có nhé."}</div>`;
+      : `<div class="empty">${total ? "Chưa có lô nào khớp lựa chọn này." : "Lô mới đang được đưa lên dần.<br>Nhắn " + zaloLink("Zalo " + CONTACT.phoneDisplay) + " để hỏi đất đang có nhé."}</div>`;
 
     // Lưới thẻ
     $("#grid").innerHTML = list.length
       ? list.map(card).join("")
       : `<div class="placeholder-card">
            <h3>${total ? "Chưa có lô nào khớp lựa chọn này" : "Hỏi sớm mấy lô đang có"}</h3>
-           <p class="muted">${total ? "Bạn thử bỏ bớt điều kiện lọc, hoặc gọi hỏi những lô mới chưa kịp đăng lên trang nhé." : "Ảnh thực tế và vị trí từng mảnh đất đang được cập nhật dần. Anh chị cứ gọi hỏi trước, hợp ý thì hẹn ngày ra xem nhé."}</p>
-           <p style="margin-top:14px"><a class="btn btn-call" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a></p>
+           <p class="muted">${total ? "Bạn thử bỏ bớt điều kiện lọc, hoặc nhắn Zalo hỏi những lô mới chưa kịp đăng lên trang nhé." : "Ảnh thực tế và vị trí từng mảnh đất đang được cập nhật dần. Anh chị cứ nhắn Zalo hỏi trước, hợp ý thì hẹn ngày ra xem nhé."}</p>
+           <p style="margin-top:14px"><a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener">Nhắn Zalo ${esc(CONTACT.phoneDisplay)}</a></p>
          </div>`;
   }
 
@@ -233,8 +234,8 @@
         </table>
         <p>${esc(x.description)}</p>
         <div class="contact-btns">
-          <a class="btn btn-call" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a>
-          <a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg)}">Nhắn Zalo</a>
+          <a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg)}">Nhắn Zalo hỏi lô này</a>
+          <a class="btn btn-ghost" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a>
           ${x.lat != null && x.lng != null ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat)},${encodeURIComponent(x.lng)}">Chỉ đường</a>` : ""}
           <button class="btn btn-ghost" type="button" data-share="${esc(x.id)}">Chia sẻ lô này</button>
         </div>
