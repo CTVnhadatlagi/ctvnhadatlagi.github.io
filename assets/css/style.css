@@ -206,8 +206,14 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
 .service-card .num{margin-bottom:10px}
 .service-card h3{font-size:clamp(1.4rem,2vw,1.65rem);line-height:1.2;margin-bottom:12px}
 .service-card p{color:rgba(255,255,255,.8);font-size:.96rem;font-weight:300;max-width:56ch}
-.service-actions{display:flex;gap:10px;margin-top:auto;padding-top:26px}
-.service-actions .btn{flex:1;min-height:46px;padding:0 14px;font-size:.9rem}
+.service-contact{margin-top:24px;background:var(--ink2);border:1px solid var(--line-d);border-radius:6px;padding:clamp(24px,2.8vw,34px)}
+.service-contact h3{font-size:clamp(1.4rem,2vw,1.65rem);line-height:1.2;margin-bottom:22px}
+.service-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,64px)}
+.service-person{display:flex;align-items:center;justify-content:space-between;gap:16px 20px;flex-wrap:wrap}
+.service-person b{display:block;font-weight:500}
+.service-person span{display:block;margin-top:2px;font-size:1.15rem;color:#F3D9A4;white-space:nowrap}
+.service-actions{display:flex;gap:10px}
+.service-actions .btn{min-width:96px;min-height:46px;padding:0 18px;font-size:.92rem}
 .service-note{margin-top:28px;max-width:74ch}
 .service-grid .rv:nth-child(2){transition-delay:.08s}
 .service-grid .rv:nth-child(3){transition-delay:.16s}
@@ -323,7 +329,6 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
 @media (max-width:1160px){
   .service-grid{gap:18px}
   .service-card{padding:24px 20px}
-  .service-actions .btn{padding:0 12px;font-size:.86rem}
   .story-grid{gap:20px}
   .story-card-body{padding:20px 20px 22px}
 }
@@ -357,7 +362,6 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
   .search input{grid-column:1/-1}
   .service-grid{grid-template-columns:1fr;gap:18px}
   .service-card{padding:clamp(24px,3.5vw,32px)}
-  .service-actions .btn{flex:0 0 auto;min-width:136px;padding:0 20px;font-size:.92rem}
   .story-grid{grid-template-columns:1fr;gap:22px}
   .story-card-body{padding:22px 22px 24px}
   .steps{grid-template-columns:1fr;gap:0}
@@ -390,8 +394,11 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
   .map-modes{display:flex}.map-modes button{flex:1}
   #map{height:360px}
   .map3d-ctrls{gap:6px;margin:8px 8px 0 0!important}
-  .service-card{padding:24px 20px}
-  .service-actions .btn{flex:1;min-width:0;padding:0 14px;font-size:.9rem}
+  .service-card,.service-contact{padding:24px 20px}
+  .service-people{grid-template-columns:1fr;gap:22px}
+  .service-person+.service-person{padding-top:22px;border-top:1px solid var(--line-d)}
+  .service-actions{flex:1 1 100%}
+  .service-actions .btn{flex:1;min-width:0}
   .article-main{padding:calc(64px + 32px) 0 60px}
   .article-more-list{grid-template-columns:1fr}
   .article-cta-btns .btn{flex:1 1 180px;padding:0 18px}
@@ -419,9 +426,7 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
   .article-page .brand strong{font-size:.92rem}
   .article-page .brand small{font-size:11px}
   .nav-back{white-space:normal;text-align:center;line-height:1.18;padding:4px 8px;max-width:86px;font-size:.74rem;flex-shrink:1}
-  .service-card{padding:22px 16px}
-  .service-actions{gap:8px}
-  .service-actions .btn{padding:0 10px;font-size:.86rem}
+  .service-card,.service-contact{padding:22px 16px}
   .story-card-body{padding:18px 16px 20px}
 }
 @media (prefers-reduced-motion:reduce){
