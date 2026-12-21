@@ -1,17 +1,18 @@
 THÔNG BÁO VỀ ẢNH MINH HỌA (AI)
 ==============================
 
-6 tệp ảnh dưới đây trong thư mục này là ảnh minh họa được tạo bằng trí tuệ nhân tạo (AI), chỉ dùng nhằm mục đích minh họa bối cảnh và giao diện cho website bất động sản La Gi (tỉnh Lâm Đồng — Bình Thuận cũ).
+7 tệp ảnh dưới đây trong thư mục này là ảnh minh họa được tạo bằng trí tuệ nhân tạo (AI) hoặc thiết kế trên nền ảnh minh họa AI, chỉ dùng nhằm mục đích minh họa bối cảnh và giao diện cho website bất động sản La Gi (tỉnh Lâm Đồng — Bình Thuận cũ).
 
 Các ảnh này KHÔNG PHẢI là ảnh chụp thực tế của các thửa đất, lô đất hay sản phẩm đang rao bán.
 
-Danh sách 6 tệp ảnh minh họa:
+Danh sách 7 tệp ảnh minh họa:
 1. hero.jpg (1344x756 px) — Ảnh minh họa toàn cảnh bờ biển La Gi từ trên cao lúc hoàng hôn với bãi cát, hàng dừa và mặt nước ven bờ (giao diện máy tính).
 2. hero-mobile.jpg (756x1344 px) — Ảnh minh họa khung dọc bờ biển La Gi từ trên cao lúc hoàng hôn (giao diện di động).
 3. vung-bien.jpg (1248x832 px) — Ảnh minh họa bãi biển êm buổi sớm với thuyền thúng, bờ cát vàng và hàng dừa xa xa.
 4. vung-pho.jpg (1248x832 px) — Ảnh minh họa tuyến đường nhựa sạch rộng rợp cây xanh giữa hai dãy nhà phố thấp tầng ven biển.
 5. vung-dat.jpg (1248x832 px) — Ảnh minh họa vườn cây trên đất đỏ rộng thoáng, phía xa có hàng dừa dưới ánh nắng ấm.
 6. bai-ve-huu.jpg (1248x832 px) — Ảnh minh họa hiên nhà trệt giản dị có bàn trà và chậu cây dưới nắng sớm (bài "Về hưu, sống chậm bên biển").
+7. share.jpg (1200x630 px) — Thẻ ảnh chia sẻ Zalo/Facebook thiết kế theo phong cách v4 trên nền ảnh minh họa hero.jpg ("Một chốn bình yên bên biển La Gi").
 
 Hai bài viết còn lại dùng lại ảnh có sẵn: "Rời phố về biển" dùng hero.jpg, "Mảnh vườn cho cuối tuần" dùng vung-dat.jpg.
 
