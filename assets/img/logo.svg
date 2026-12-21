@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="2 2 312 126" role="img" aria-label="CTV" xmlns:c2pa="http://c2pa.org/manifest"><defs>
 <linearGradient id="troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B80F1B"/><stop offset="1" stop-color="#EE4B2B"/></linearGradient>
 <mask id="chu" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="130"><path d="M96 33A45 45 0 1 0 96 97" fill="none" stroke="#fff" stroke-width="30"/><path d="M116 6h82v30h-26v88h-30V36h-26zM204 6h34l19 72 19-72h34l-37 118h-32z" fill="#fff"/></mask></defs><g mask="url(#chu)"><path fill="url(#troi)" d="M0 0h320v62H0z"/>
-<path fill="#0B6483" d="M0 56q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v44H0z"/>
+<path fill="#1484AA" d="M0 56q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0v44H0z"/>
 <path fill="none" stroke="#fff" stroke-width="3" d="M0 56q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0"/>
 <path fill="#F0A92E" d="M0 92q80-10 160-2t160-2v42H0z"/>
 <path fill="none" stroke="#fff" stroke-width="3" d="M0 92q80-10 160-2t160-2M0 109h320M47 93l-9 37M88 90l-4 40M157 92v38M253 92l5 38"/></g>

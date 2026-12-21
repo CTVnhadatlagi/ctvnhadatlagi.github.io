@@ -3,6 +3,8 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const scrollToEl = (el, opts = {}) => el && el.scrollIntoView(Object.assign({ behavior: reducedMotion() ? "auto" : "smooth" }, opts));
 
   // ---------- Định dạng ----------
   function fmtPrice(v) {
@@ -26,8 +28,27 @@
   $("#year").textContent = new Date().getFullYear();
 
   // Menu mobile
-  $("#burger").onclick = (e) => e.currentTarget.setAttribute("aria-expanded", String($("#menu").classList.toggle("open")));
-  $$("#menu a").forEach((a) => (a.onclick = () => { $("#menu").classList.remove("open"); $("#burger").setAttribute("aria-expanded", "false"); }));
+  const topbar = $("#topbar") || $(".topbar");
+  const menu = $("#menu");
+  const burger = $("#burger");
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    if (topbar) topbar.classList.toggle("menu-open", open);
+    burger.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+  }
+  burger.onclick = () => setMenu(!menu.classList.contains("open"));
+  $$("#menu a").forEach((a) => (a.onclick = () => {
+    const wasOpen = menu.classList.contains("open");
+    setMenu(false);
+    if (!wasOpen) return;
+    const href = a.getAttribute("href");
+    const target = href && href.startsWith("#") && href.length > 1 ? $(href) : null;
+    const focusEl = target ? (target.querySelector("h1, h2, h3") || target) : burger;
+    if (focusEl && focusEl !== burger && !focusEl.hasAttribute("tabindex")) focusEl.setAttribute("tabindex", "-1");
+    if (focusEl) setTimeout(() => focusEl.focus({ preventScroll: true }), 0);
+  }));
+  matchMedia("(min-width: 1001px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
 
   // Loại đất
   const typeSel = $("#f-type");
@@ -67,22 +88,25 @@
   const markers = {};
 
   // ---------- Lọc ----------
-  function range(v) {
-    if (!v) return null;
-    const [a, b] = v.split("-");
-    return [a ? +a : -Infinity, b ? +b : Infinity];
+  function inRange(v, spec) {
+    if (!spec) return true;
+    if (v == null) return false;
+    const [a, b] = spec.split("-");
+    if (a === "0" && b) return v < +b;
+    if (a && !b) return v > +a;
+    return v >= +a && v <= +b;
   }
 
   function filtered() {
     const q = $("#q").value.trim().toLowerCase();
     const t = typeSel.value;
-    const pr = range($("#f-price").value);
-    const ar = range($("#f-area").value);
+    const pr = $("#f-price").value;
+    const ar = $("#f-area").value;
     let list = LISTINGS.filter((x) => {
       if (q && !`${x.id} ${x.title} ${x.location} ${x.description}`.toLowerCase().includes(q)) return false;
       if (t && x.type !== t) return false;
-      if (pr && (x.price == null || x.price < pr[0] || x.price >= pr[1])) return false;
-      if (ar && (x.area == null || x.area < ar[0] || x.area >= ar[1])) return false;
+      if (!inRange(x.price, pr)) return false;
+      if (!inRange(x.area, ar)) return false;
       return true;
     });
     const s = $("#sort").value;
@@ -98,12 +122,17 @@
   function render() {
     const list = filtered();
     const total = LISTINGS.length;
-    // Chưa có lô thì ẩn ô tìm kiếm và sắp xếp
+    // Chưa có lô thì ẩn ô tìm kiếm, sắp xếp và khung danh sách trống cạnh bản đồ
     $("#search").hidden = $("#sort").hidden = !total;
+    const mapList = $("#map-list");
+    const mapWrap = $(".map-wrap");
+    mapList.hidden = !total;
+    if (mapWrap) mapWrap.classList.toggle("solo", !total);
+    if (map) requestAnimationFrame(() => map.invalidateSize());
 
     $("#count-text").textContent = total
       ? `${list.length} / ${total} lô đang hiển thị`
-      : "Lô mới đang được cập nhật";
+      : `Lô mới đang được cập nhật · Gọi ${CONTACT.phoneDisplay.replace(/ /g, "\u00A0")} để hỏi lô đang có`;
 
     // Ghim bản đồ
     if (layer) layer.clearLayers();
@@ -123,12 +152,12 @@
     else if (pts.length === 1) map.setView(pts[0], 16);
 
     // Danh sách cạnh bản đồ
-    $("#map-list").innerHTML = list.length
+    mapList.innerHTML = list.length
       ? list.map((x) => `
-        <div class="map-item" role="button" tabindex="0" data-id="${esc(x.id)}">
+        <button type="button" class="map-item" data-id="${esc(x.id)}">
           <b>${esc(x.title)}</b>
           <span class="price">${esc(fmtPrice(x.price))}</span><span class="muted">, ${esc(fmtArea(x.area))}, ${esc(x.location)}</span>
-        </div>`).join("")
+        </button>`).join("")
       : `<div class="empty">${total ? "Không có lô phù hợp bộ lọc." : "Chưa có lô đất nào.<br>Gọi <b>" + esc(CONTACT.phoneDisplay) + "</b> để hỏi lô đang có."}</div>`;
 
     // Lưới thẻ
@@ -144,13 +173,13 @@
   function card(x) {
     const cover = x.images && x.images[0];
     return `
-      <article class="card" role="button" tabindex="0" data-open="${esc(x.id)}">
-        <div class="card-img" style="${cover ? `background-image:url('${img(cover)}')` : ""}">
-          ${cover ? "" : "Chưa có ảnh"}
+      <article class="card">
+        <div class="card-img">
+          ${cover ? `<img src="${img(cover)}" alt="${esc(x.title)}" loading="lazy" decoding="async">` : "Chưa có ảnh"}
           <span class="badge ${statusClass(x.status)}">${esc(x.status || "Đang bán")}</span>
         </div>
         <div class="card-body">
-          <h3>${esc(x.title)}</h3>
+          <h3><button type="button" class="card-btn" data-open="${esc(x.id)}">${esc(x.title)}</button></h3>
           <div class="card-price">${esc(fmtPrice(x.price))}</div>
           <div class="meta">
             <span>${esc(fmtArea(x.area))}</span>
@@ -164,29 +193,30 @@
   function highlight(id) {
     $$(".map-item").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
     const el = $(`.map-item[data-id="${CSS.escape(id)}"]`);
-    if (el) el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (el) scrollToEl(el, { block: "nearest" });
   }
 
-  // ---------- Chi tiết ----------
+  // ---------- Chi tiết (native <dialog> giữ focus và trả focus tự động) ----------
+  const modal = $("#modal");
   function openDetail(id) {
     const x = LISTINGS.find((l) => l.id === id);
     if (!x) return;
-    const pics = (x.images || []).map((f) => `<img src="${img(f)}" alt="${esc(x.title)}" loading="lazy">`).join("");
+    const pics = (x.images || []).map((f) => `<img src="${img(f)}" alt="${esc(x.title)}" loading="lazy" decoding="async">`).join("");
     const msg = `Chào anh Vũ, tôi quan tâm lô ${x.id} - ${x.title}`;
     $("#modal-body").innerHTML = `
       ${pics ? `<div class="gallery">${pics}</div>` : ""}
       <div class="detail">
-        <span class="badge ${statusClass(x.status)}" style="position:static">${esc(x.status || "Đang bán")}</span>
-        <h2 style="margin:10px 0 4px">${esc(x.title)}</h2>
+        <span class="badge ${statusClass(x.status)}">${esc(x.status || "Đang bán")}</span>
+        <h1 id="modal-title">${esc(x.title)}</h1>
         <div class="card-price" style="font-size:1.5rem">${esc(fmtPrice(x.price))}</div>
         <table>
-          <tr><td>Mã lô</td><td>${esc(x.id)}</td></tr>
-          <tr><td>Loại đất</td><td>${esc(x.type)}</td></tr>
-          <tr><td>Diện tích</td><td>${esc(fmtArea(x.area))}</td></tr>
-          ${x.front ? `<tr><td>Mặt tiền</td><td>${esc(x.front)} m</td></tr>` : ""}
-          ${x.price && x.area ? `<tr><td>Đơn giá</td><td>${esc(fmtPrice(Math.round(x.price / x.area)))}/m²</td></tr>` : ""}
-          <tr><td>Khu vực</td><td>${esc(x.location)}</td></tr>
-          <tr><td>Pháp lý</td><td>${esc(x.legal || "Liên hệ")}</td></tr>
+          <tr><th scope="row">Mã lô</th><td>${esc(x.id)}</td></tr>
+          <tr><th scope="row">Loại đất</th><td>${esc(x.type)}</td></tr>
+          <tr><th scope="row">Diện tích</th><td>${esc(fmtArea(x.area))}</td></tr>
+          ${x.front ? `<tr><th scope="row">Mặt tiền</th><td>${esc(x.front)} m</td></tr>` : ""}
+          ${x.price && x.area ? `<tr><th scope="row">Đơn giá</th><td>${esc(fmtPrice(Math.round(x.price / x.area)))}/m²</td></tr>` : ""}
+          <tr><th scope="row">Khu vực</th><td>${esc(x.location)}</td></tr>
+          <tr><th scope="row">Pháp lý</th><td>${esc(x.legal || "Liên hệ")}</td></tr>
         </table>
         <p>${esc(x.description)}</p>
         <div class="contact-btns">
@@ -196,18 +226,27 @@
           <button class="btn btn-ghost" type="button" data-share="${esc(x.id)}">Chia sẻ lô này</button>
         </div>
       </div>`;
-    $("#modal").hidden = false;
-    document.body.style.overflow = "hidden";
+    if (!modal.open) modal.showModal();
     $("#modal-close").focus();
   }
   function closeDetail() {
-    $("#modal").hidden = true;
-    document.body.style.overflow = "";
+    if (modal.open) modal.close();
+  }
+  // Fallback đóng khi nhấn nền ngoài cho trình duyệt chưa hỗ trợ dialog[closedby] (vd Safari)
+  if (window.HTMLDialogElement && !("closedBy" in HTMLDialogElement.prototype)) {
+    const outside = (e) => {
+      const r = modal.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    let pressedOutside = false;
+    modal.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+    modal.addEventListener("pointerup", (e) => { if (pressedOutside && outside(e)) closeDetail(); });
   }
 
   // Link riêng từng lô để đăng Facebook/Zalo: dia-chi-web/?lo=LG001
   function shareLot(btn) {
     const x = LISTINGS.find((l) => l.id === btn.dataset.share);
+    if (!x) return;
     const url = location.href.split(/[?#]/)[0] + "?lo=" + encodeURIComponent(x.id);
     if (navigator.share) { navigator.share({ title: x.title, url }).catch(() => {}); return; }
     const done = () => (btn.textContent = "Đã chép link");
@@ -226,7 +265,7 @@
       map.setView(m.getLatLng(), 17);
       m.openPopup();
       highlight(item.dataset.id);
-      $("#ban-do").scrollIntoView({ behavior: "smooth" });
+      scrollToEl($("#ban-do"));
     }
     const sh = e.target.closest("[data-share]");
     if (sh) shareLot(sh);
@@ -234,13 +273,11 @@
     if (cp && navigator.clipboard) navigator.clipboard.writeText(cp.dataset.copy).catch(() => {});
   });
   $("#modal-close").onclick = closeDetail;
-  $("#modal").onclick = (e) => { if (e.target.id === "modal") closeDetail(); };
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDetail();
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".card, .map-item")) { e.preventDefault(); e.target.click(); }
+    if (e.key === "Escape" && menu.classList.contains("open")) { setMenu(false); burger.focus(); }
   });
 
-  $("#search").onsubmit = (e) => { e.preventDefault(); render(); $("#ban-do").scrollIntoView({ behavior: "smooth" }); };
+  $("#search").onsubmit = (e) => { e.preventDefault(); render(); scrollToEl($("#ban-do")); };
   ["#f-type", "#f-price", "#f-area", "#sort"].forEach((s) => $(s).addEventListener("change", render));
   $("#q").addEventListener("input", render);
 

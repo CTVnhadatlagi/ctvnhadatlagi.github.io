@@ -15,8 +15,8 @@
   <meta property="og:site_name" content="Nhà Đất La Gi">
   <meta property="og:title" content="Đất biển La Gi: xem từng lô trên ảnh vệ tinh">
   <meta property="og:description" content="Hỏi giá trực tiếp, hẹn ngày ra tận nơi xem đất. Chung Trường Vũ 0909 584 526.">
-  <meta property="og:url" content="https://ctvnhadatlagi.github.io/">
-  <meta property="og:image" content="https://ctvnhadatlagi.github.io/assets/img/share.jpg">
+  <meta property="og:url" content="https://ctvnhadatlagi.dev/">
+  <meta property="og:image" content="https://ctvnhadatlagi.dev/assets/img/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -31,14 +31,15 @@
   <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<a class="skip-link" href="#noi-dung">Chuyển tới nội dung chính</a>
 
-<header class="topbar">
+<header class="topbar" id="topbar">
   <div class="container nav">
     <a href="#" class="brand" aria-label="Nhà Đất La Gi, về đầu trang">
       <img class="brand-logo" src="assets/img/logo.svg" alt="" width="94" height="38">
       <span><strong>Nhà Đất La Gi</strong><small>Chung Trường Vũ</small></span>
     </a>
-    <nav class="menu" id="menu">
+    <nav class="menu" id="menu" aria-label="Điều hướng chính">
       <a href="#vi-sao">Vùng đất</a>
       <a href="#ban-do">Bản đồ</a>
       <a href="#danh-sach">Lô đất</a>
@@ -46,9 +47,11 @@
       <a href="#lien-he">Liên hệ</a>
     </nav>
     <a class="btn btn-call nav-call" href="tel:0909584526" data-tel><span data-c="phoneDisplay"></span></a>
-    <button class="burger" id="burger" type="button" aria-expanded="false" aria-label="Mở menu"><i></i><i></i></button>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Mở menu"><i></i><i></i></button>
   </div>
 </header>
+
+<main id="noi-dung">
 
 <section class="hero" id="hero">
   <div class="hero-photo" aria-hidden="true"></div>
@@ -80,15 +83,15 @@
       <h2>Vì sao người ta tìm về La Gi</h2>
     </div>
     <article class="story-row rv">
-      <figure class="story-img"><img src="assets/img/vung-bien.jpg" alt="Ảnh minh họa: thuyền thúng trên bãi biển buổi sáng" width="1200" height="800" loading="lazy"></figure>
+      <figure class="story-img"><img src="assets/img/vung-bien.jpg" alt="Ảnh minh họa: thuyền thúng trên bãi biển buổi sáng" width="1248" height="832" loading="lazy" decoding="async"></figure>
       <div class="story-text"><span class="num">01</span><h3>Sát biển</h3><p>Bãi biển dài, nước trong, mùa nào cũng có khách du lịch. Đất gần biển luôn được nhiều người tìm.</p></div>
     </article>
     <article class="story-row flip rv">
-      <figure class="story-img"><img src="assets/img/vung-pho.jpg" alt="Ảnh minh họa: đường nhựa rộng giữa hai dãy nhà phố thấp tầng" width="1200" height="800" loading="lazy"></figure>
+      <figure class="story-img"><img src="assets/img/vung-pho.jpg" alt="Ảnh minh họa: đường nhựa rộng giữa hai dãy nhà phố thấp tầng" width="1248" height="832" loading="lazy" decoding="async"></figure>
       <div class="story-text"><span class="num">02</span><h3>Phố thị đang lên</h3><p>Đường lớn, chợ, trường, bệnh viện ngay trong khu vực La Gi. Tiện cho cả ở lẫn làm ăn.</p></div>
     </article>
     <article class="story-row rv">
-      <figure class="story-img"><img src="assets/img/vung-dat.jpg" alt="Ảnh minh họa: vườn cây trên đất đỏ" width="1200" height="800" loading="lazy"></figure>
+      <figure class="story-img"><img src="assets/img/vung-dat.jpg" alt="Ảnh minh họa: vườn cây trên đất đỏ" width="1248" height="832" loading="lazy" decoding="async"></figure>
       <div class="story-text"><span class="num">03</span><h3>Đất vườn rộng</h3><p>Hợp làm nhà vườn, trồng cây hoặc để dành lâu dài cho con cháu.</p></div>
     </article>
     <p class="small muted note">Ảnh minh họa khu vực, không phải ảnh lô đất cụ thể.</p>
@@ -100,7 +103,7 @@
     <div class="sec-title rv">
       <p class="eyebrow">Bản đồ</p>
       <h2>Thấy rõ từng lô trên ảnh vệ tinh</h2>
-      <p id="count-text" class="sub">Đang tải…</p>
+      <p id="count-text" class="sub" aria-live="polite">Đang tải…</p>
     </div>
     <form class="search rv" id="search">
       <input type="text" id="q" aria-label="Tìm lô đất" placeholder="Tên đường, khu vực, mã lô…">
@@ -181,7 +184,7 @@
     </div>
     <form class="lead-form rv" id="lead-form">
       <h3>Nhờ tư vấn tìm đất</h3>
-      <input required id="l-name" aria-label="Họ tên" placeholder="Họ tên">
+      <input required id="l-name" aria-label="Họ tên" placeholder="Họ tên" autocomplete="name">
       <input required id="l-phone" aria-label="Số điện thoại" placeholder="Số điện thoại" type="tel" inputmode="tel" autocomplete="tel">
       <textarea id="l-need" aria-label="Nhu cầu tìm đất" rows="3" placeholder="Cần tìm: khu vực, diện tích, tầm giá…"></textarea>
       <button class="btn btn-primary" type="submit">Gửi qua Zalo</button>
@@ -189,11 +192,12 @@
     </form>
   </div>
 </section>
+</main>
 
 <footer class="footer">
   <div class="container foot">
     <img src="assets/img/logo.svg" alt="CTV" width="94" height="38">
-    <p>© <span id="year"></span> Nhà Đất La Gi · <span data-c="name"></span> · <span data-c="phoneDisplay"></span></p>
+    <p>© <span id="year"></span> Nhà Đất La Gi · <span data-c="name"></span> · <span class="nowrap" data-c="phoneDisplay"></span></p>
     <p class="small">Thông tin lô đất mang tính tham khảo, vui lòng liên hệ để xác nhận.</p>
   </div>
 </footer>
@@ -203,12 +207,12 @@
   <a class="btn btn-zalo" href="https://zalo.me/0909584526" data-zalo target="_blank" rel="noopener">Nhắn Zalo</a>
 </div>
 
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Chi tiết lô đất" hidden>
+<dialog class="modal" id="modal" closedby="any" aria-labelledby="modal-title">
   <div class="modal-box">
-    <button class="modal-close" id="modal-close" aria-label="Đóng">×</button>
+    <button class="modal-close" id="modal-close" type="button" aria-label="Đóng" autofocus>×</button>
     <div id="modal-body"></div>
   </div>
-</div>
+</dialog>
 
 <script src="assets/js/effects.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
