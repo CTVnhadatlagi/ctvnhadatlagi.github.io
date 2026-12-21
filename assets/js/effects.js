@@ -43,6 +43,15 @@
     }), { rootMargin: "0px 0px -12% 0px" });
     document.querySelectorAll(".rv").forEach((el) => io.observe(el));
     requestAnimationFrame(() => document.body.classList.add("ready"));
+
+    // mục Dịch vụ có số liên hệ riêng: tạm ẩn thanh gọi dưới đáy khi mục này chiếm phần giữa màn hình
+    const services = document.getElementById("dich-vu");
+    const callBar = document.querySelector(".call-bar");
+    if (services && callBar) {
+      new IntersectionObserver((es) => {
+        callBar.classList.toggle("is-hidden", es[es.length - 1].isIntersecting);
+      }, { rootMargin: "-20% 0px -30% 0px" }).observe(services);
+    }
   } else {
     revealAll();
   }
