@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0F0B0B">
+<title>Nhập lô đất mới · CTV Nhà Đất La Gi</title>
+<link rel="icon" href="../assets/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0F0B0B;--ivory:#F5F0E8;--sand:#E9E0D2;--red:#B3121B;--red2:#8C0D14;
+  --gold:#C9A45C;--gold-dark:#7A5A1E;--zalo:#0068ff;--muted:#5C524E;--line:rgba(15,11,11,.14);
+  --serif:"Playfair Display",Georgia,serif;--sans:"Be Vietnam Pro",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.6 var(--sans);color:var(--ink);background:var(--ivory);-webkit-font-smoothing:antialiased}
+header{background:var(--ink);color:#fff;padding:22px 20px 26px;padding-top:max(22px,env(safe-area-inset-top))}
+header .eyebrow{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+header h1{font-family:var(--serif);font-weight:500;font-size:1.75rem;line-height:1.25;margin-top:6px}
+header p{color:rgba(245,240,232,.8);font-size:.95rem;margin-top:8px}
+main{max-width:560px;margin:auto;padding:8px 16px 140px}
+.card{background:#fff;border-radius:18px;padding:18px 16px;margin-top:16px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(15,11,11,.05)}
+.card h2{font-family:var(--serif);font-weight:500;font-size:1.2rem;margin-bottom:12px;display:flex;gap:10px;align-items:center}
+.card h2 b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font:600 .85rem var(--sans)}
+label.f{display:block;font-weight:500;font-size:.95rem;margin:14px 0 6px}
+label.f:first-of-type{margin-top:0}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=number],input[type=url],textarea,select{background-image:none}
+input[type=text],input[type=number],input[type=url],textarea,select{width:100%;font:400 17px var(--sans);color:var(--ink);background:var(--ivory);border:1.5px solid transparent;border-radius:12px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);background:#fff}
+textarea{min-height:96px;resize:vertical}
+select.unit{background:var(--ivory) url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%235C524E%27 stroke-width=%272%27/%3E%3C/svg%3E") no-repeat right 14px center}
+.row{display:flex;gap:8px}.row>*{flex:1}.row>.unit{flex:0 0 110px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-size:.95rem;cursor:pointer;user-select:none;background:#fff}
+.chips input:checked+label{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border-radius:999px;border:0;font:600 1rem var(--sans);cursor:pointer;text-decoration:none}
+.btn-line{background:#fff;border:1.5px solid var(--ink);color:var(--ink)}
+.btn-red{background:var(--red);color:#fff}
+.btn-zalo{background:var(--zalo);color:#fff}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.45}
+.gps-ok{margin-top:10px;padding:10px 12px;border-radius:12px;background:#EEF6EC;color:#24572A;font-size:.92rem;display:none}
+.gps-ok.show{display:block}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.photos figure{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--sand)}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(15,11,11,.75);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.pick{position:relative}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.err{color:var(--red);font-size:.9rem;margin-top:6px;display:none}
+.err.show{display:block}
+.send{position:fixed;left:0;right:0;bottom:0;background:rgba(245,240,232,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.send .in{max-width:560px;margin:auto}
+/* Màn gửi */
+#done{display:none}
+#done.show{display:block}
+.step{display:flex;gap:12px;align-items:flex-start;margin-top:16px}
+.step>b{flex:0 0 32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:.9rem}
+.step.ok>b{background:#2E7D32}
+.step div{flex:1}
+.step p{margin-bottom:10px}
+pre{white-space:pre-wrap;font:400 .92rem/1.55 var(--sans);background:var(--ivory);border-radius:12px;padding:12px 14px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:.92rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">CTV Nhà Đất La Gi</div>
+  <h1 id="top-title">Nhập lô đất mới</h1>
+  <p id="top-sub">Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới để gửi qua Zalo.</p>
+</header>
+
+<main>
+<form id="f" novalidate>
+  <section class="card">
+    <h2><b>1</b> Lô đất</h2>
+    <label class="f" for="title">Tên lô đất</label>
+    <input type="text" id="title" name="title" placeholder="VD: Đất mặt tiền đường Thống Nhất" autocomplete="off">
+    <div class="err" id="err-title">Bác ghi giúp tên lô hoặc tên đường nhé.</div>
+
+    <label class="f">Loại đất</label>
+    <div class="chips" id="types"></div>
+
+    <label class="f" for="area">Diện tích</label>
+    <div class="row">
+      <input type="number" id="area" name="area" inputmode="decimal" placeholder="VD: 150">
+      <select class="unit" id="areaUnit" name="areaUnit" aria-label="Đơn vị diện tích">
+        <option value="m²">m²</option><option value="sào">sào</option><option value="ha">ha</option>
+      </select>
+    </div>
+
+    <label class="f" for="front">Mặt tiền <small>(mét, không có thì bỏ trống)</small></label>
+    <input type="number" id="front" name="front" inputmode="decimal" placeholder="VD: 5">
+  </section>
+
+  <section class="card">
+    <h2><b>2</b> Giá bán</h2>
+    <div class="row">
+      <input type="number" id="price" name="price" inputmode="decimal" placeholder="VD: 1,85" aria-label="Giá">
+      <select class="unit" id="priceUnit" name="priceUnit" aria-label="Đơn vị giá">
+        <option value="tỷ">tỷ</option><option value="triệu">triệu</option>
+      </select>
+    </div>
+    <div class="chips" style="margin-top:10px">
+      <input type="checkbox" id="deal" name="deal"><label for="deal">Giá thỏa thuận</label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><b>3</b> Vị trí</h2>
+    <label class="f" for="location">Khu vực</label>
+    <input type="text" id="location" name="location" placeholder="VD: Phường La Gi, gần chợ" autocomplete="off">
+
+    <label class="f">Chỗ lô đất trên bản đồ</label>
+    <button type="button" class="btn btn-line" id="gps">📍 Đang ở lô đất? Bấm lấy vị trí</button>
+    <div class="gps-ok" id="gpsOk"></div>
+    <p class="hint">Hoặc mở Google Maps, nhấn giữ vào lô đất, bấm Chia sẻ, chép đường link rồi dán vào ô dưới.</p>
+    <input type="url" id="maps" name="maps" placeholder="Dán link Google Maps (nếu có)" style="margin-top:8px" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2><b>4</b> Giấy tờ</h2>
+    <div class="chips" id="legal"></div>
+    <label class="f" for="status" style="margin-top:14px">Tình trạng</label>
+    <div class="chips" id="statusChips"></div>
+  </section>
+
+  <section class="card">
+    <h2><b>5</b> Ảnh lô đất</h2>
+    <div class="pick">
+      <button type="button" class="btn btn-line" tabindex="-1">📷 Chọn ảnh hoặc chụp ảnh</button>
+      <input type="file" id="files" accept="image/*" multiple aria-label="Chọn ảnh lô đất">
+    </div>
+    <p class="hint">Nên có 3 đến 6 ảnh: mặt đường, toàn lô, xung quanh. Ảnh sổ thì gửi riêng, không đăng lên web.</p>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <section class="card">
+    <h2><b>6</b> Ghi chú thêm</h2>
+    <textarea id="description" name="description" placeholder="VD: Đường nhựa 12m, cách biển 500m, khu dân cư đông, có điện nước."></textarea>
+  </section>
+</form>
+
+<section id="done" class="card" aria-live="polite">
+  <h2>Gần xong rồi bác ơi</h2>
+  <p class="muted">Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.</p>
+
+  <div class="step" id="s1"><b>1</b><div>
+    <p>Gửi thông tin lô đất. Bấm nút, chọn <strong>Zalo</strong>, chọn <strong>Huy</strong>.</p>
+    <button type="button" class="btn btn-zalo" id="sendText">Gửi thông tin qua Zalo</button>
+  </div></div>
+
+  <div class="step" id="s2"><b>2</b><div>
+    <p id="s2text">Gửi ảnh lô đất, cũng chọn Zalo rồi chọn Huy.</p>
+    <button type="button" class="btn btn-zalo" id="sendPhotos">Gửi ảnh qua Zalo</button>
+  </div></div>
+
+  <details style="margin-top:18px">
+    <summary class="hint" style="cursor:pointer">Xem lại nội dung sẽ gửi</summary>
+    <pre id="preview"></pre>
+  </details>
+
+  <button type="button" class="btn btn-line" id="back" style="margin-top:18px">Sửa lại</button>
+  <button type="button" class="btn btn-line" id="newOne" style="margin-top:10px">Nhập lô khác</button>
+</section>
+</main>
+
+<div class="send" id="sendBar"><div class="in">
+  <button type="button" class="btn btn-red" id="go">Xong, gửi cho Huy</button>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  var TYPES=["Đất ở (ODT)","Đất vườn / CLN","Đất nông nghiệp","Đất ven biển","Nhà + đất"];
+  var LEGAL=["Sổ hồng riêng","Sổ chung","Đang làm sổ","Giấy tay"];
+  var STATUS=["Đang bán","Đã cọc","Đã bán"];
+  var KEY="ctv-nhap-lo-v1";
+  var $=function(id){return document.getElementById(id)};
+  var photos=[]; // {name, blob, url}
+  var gps=null;
+
+  function chips(box,name,list,type,def){
+    list.forEach(function(t,i){
+      var id=name+i, inp=document.createElement("input");
+      inp.type=type;inp.name=name;inp.id=id;inp.value=t;if(t===def)inp.checked=true;
+      var lb=document.createElement("label");lb.htmlFor=id;lb.textContent=t;
+      box.appendChild(inp);box.appendChild(lb);
+    });
+  }
+  chips($("types"),"type",TYPES,"radio");
+  chips($("legal"),"legal",LEGAL,"radio");
+  chips($("statusChips"),"status",STATUS,"radio","Đang bán");
+
+  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2600)}
+  function val(n){var el=document.querySelector('[name="'+n+'"]:checked');return el?el.value:""}
+  function num(s){s=String(s||"").trim().replace(/\s/g,"");if(!s)return null;
+    // chấp nhận 1,85 hoặc 1.85; 1.500 (nghìn) cũng hiểu là 1500
+    if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+    s=s.replace(",",".");var n=parseFloat(s);return isFinite(n)?n:null}
+
+  /* ---- Lưu nháp để không mất chữ khi lỡ thoát ---- */
+  var FIELDS=["title","area","areaUnit","front","price","priceUnit","location","maps","description"];
+  function save(){
+    var d={};FIELDS.forEach(function(k){d[k]=$(k).value});
+    d.deal=$("deal").checked;d.type=val("type");d.legal=val("legal");d.status=val("status");d.gps=gps;
+    try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
+  }
+  function load(){
+    var d;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+    if(!d)return;
+    FIELDS.forEach(function(k){if(d[k]!=null)$(k).value=d[k]});
+    $("deal").checked=!!d.deal;
+    ["type","legal","status"].forEach(function(n){if(d[n]){var el=document.querySelector('[name="'+n+'"][value="'+d[n]+'"]');if(el)el.checked=true}});
+    if(d.gps){gps=d.gps;showGps()}
+    syncDeal();
+  }
+  $("f").addEventListener("input",save);$("f").addEventListener("change",save);
+
+  function syncDeal(){var on=$("deal").checked;$("price").disabled=on;$("priceUnit").disabled=on}
+  $("deal").addEventListener("change",syncDeal);
+
+  /* ---- GPS ---- */
+  function showGps(){var o=$("gpsOk");o.textContent="✓ Đã lấy vị trí ("+gps.lat.toFixed(5)+", "+gps.lng.toFixed(5)+"). Bấm lại nếu muốn lấy lại.";o.classList.add("show")}
+  $("gps").addEventListener("click",function(){
+    if(!navigator.geolocation){toast("Điện thoại không cho lấy vị trí");return}
+    var b=this;b.disabled=true;b.textContent="Đang lấy vị trí...";
+    navigator.geolocation.getCurrentPosition(function(p){
+      gps={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)};
+      showGps();save();b.disabled=false;b.textContent="📍 Lấy lại vị trí";
+    },function(){
+      b.disabled=false;b.textContent="📍 Đang ở lô đất? Bấm lấy vị trí";
+      toast("Chưa lấy được vị trí. Bác bấm Cho phép khi điện thoại hỏi nhé.");
+    },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  });
+
+  /* ---- Ảnh: thu nhỏ còn cạnh dài 1600px cho nhẹ ---- */
+  function shrink(file){
+    return new Promise(function(res){
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){
+        var max=1600,w=img.naturalWidth,h=img.naturalHeight,k=Math.min(1,max/Math.max(w,h));
+        var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+        c.toBlob(function(b){res(b||file)},"image/jpeg",.85);
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);res(file)};
+      img.src=url;
+    });
+  }
+  function drawPhotos(){
+    var box=$("photos");box.innerHTML="";
+    photos.forEach(function(p,i){
+      var fig=document.createElement("figure"),im=document.createElement("img"),x=document.createElement("button");
+      im.src=p.url;im.alt="Ảnh "+(i+1);x.type="button";x.textContent="×";x.setAttribute("aria-label","Bỏ ảnh "+(i+1));
+      x.onclick=function(){URL.revokeObjectURL(p.url);photos.splice(i,1);drawPhotos()};
+      fig.appendChild(im);fig.appendChild(x);box.appendChild(fig);
+    });
+  }
+  $("files").addEventListener("change",function(){
+    var list=[].slice.call(this.files||[]);this.value="";
+    if(!list.length)return;
+    toast("Đang xử lý "+list.length+" ảnh...");
+    Promise.all(list.map(shrink)).then(function(blobs){
+      blobs.forEach(function(b){photos.push({blob:b,url:URL.createObjectURL(b)})});
+      drawPhotos();
+    });
+  });
+
+  /* ---- Soạn tin ---- */
+  function fmtNum(n){return String(n).replace(".",",")}
+  function compose(){
+    var t=$("title").value.trim(),area=num($("area").value),front=num($("front").value),price=num($("price").value);
+    var L=["🏡 LÔ ĐẤT MỚI (bác Vũ gửi)"];
+    L.push("Tên: "+(t||"(chưa ghi)"));
+    if(val("type"))L.push("Loại: "+val("type"));
+    if(area!=null)L.push("Diện tích: "+fmtNum(area)+" "+$("areaUnit").value);
+    if(front!=null)L.push("Mặt tiền: "+fmtNum(front)+" m");
+    L.push("Giá: "+($("deal").checked||price==null?"Thỏa thuận":fmtNum(price)+" "+$("priceUnit").value));
+    if($("location").value.trim())L.push("Khu vực: "+$("location").value.trim());
+    if(gps)L.push("Tọa độ: "+gps.lat+", "+gps.lng+" (sai số ~"+gps.acc+"m)\nhttps://maps.google.com/?q="+gps.lat+","+gps.lng);
+    if($("maps").value.trim())L.push("Link bản đồ: "+$("maps").value.trim());
+    if(val("legal"))L.push("Giấy tờ: "+val("legal"));
+    L.push("Tình trạng: "+(val("status")||"Đang bán"));
+    if($("description").value.trim())L.push("Ghi chú: "+$("description").value.trim());
+    L.push("Số ảnh: "+photos.length);
+    return L.join("\n");
+  }
+
+  function copy(text){
+    if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(text).catch(function(){});
+    return Promise.resolve();
+  }
+
+  $("go").addEventListener("click",function(){
+    if(!$("title").value.trim()&&!$("location").value.trim()){
+      $("err-title").classList.add("show");$("title").focus();return;
+    }
+    $("err-title").classList.remove("show");
+    $("preview").textContent=compose();
+    $("s2").style.display=photos.length?"":"none";
+    $("s1").classList.remove("ok");$("s2").classList.remove("ok");
+    $("f").style.display="none";$("sendBar").style.display="none";
+    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent="Còn 1 bước nữa thôi bác.";
+    $("done").classList.add("show");window.scrollTo(0,0);
+  });
+  $("back").addEventListener("click",function(){
+    $("done").classList.remove("show");$("f").style.display="";$("sendBar").style.display="";
+    $("top-title").textContent="Nhập lô đất mới";$("top-sub").textContent="Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới để gửi qua Zalo.";
+  });
+  $("newOne").addEventListener("click",function(){
+    try{localStorage.removeItem(KEY)}catch(e){}
+    location.reload();
+  });
+
+  $("sendText").addEventListener("click",function(){
+    var text=compose();copy(text);
+    if(navigator.share){
+      navigator.share({text:text}).then(function(){$("s1").classList.add("ok")}).catch(function(){});
+    }else{
+      toast("Đã chép nội dung. Bác mở Zalo, vào chat với Huy, nhấn giữ rồi bấm Dán.");
+      $("s1").classList.add("ok");
+    }
+  });
+  $("sendPhotos").addEventListener("click",function(){
+    var stamp=Date.now().toString(36);
+    var files=photos.map(function(p,i){return new File([p.blob],"lo-dat-"+stamp+"-"+(i+1)+".jpg",{type:"image/jpeg"})});
+    if(navigator.canShare&&navigator.canShare({files:files})){
+      navigator.share({files:files}).then(function(){$("s2").classList.add("ok")}).catch(function(){});
+    }else{
+      toast("Máy này không gửi ảnh từ đây được. Bác gửi ảnh thẳng trong Zalo nhé.");
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
