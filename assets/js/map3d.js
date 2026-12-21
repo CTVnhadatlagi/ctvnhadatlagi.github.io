@@ -13,7 +13,7 @@
   const DEFAULT_PITCH = 58;
   const TERRAIN_EXAGGERATION = 1.35;
   const DEFAULT_AREA_M2 = 300;
-  const MIN_SIDE_M = 24;
+  const MIN_SIDE_M = 1;
   const MAX_SIDE_M = 2000;
   const LOAD_TIMEOUT_MS = 12000;
   const IMAGERY_TIMEOUT_MS = 8000;
@@ -233,7 +233,7 @@
     return { ring, center, fromPolygon: true };
   }
 
-  // Chưa có polygon: tạo ô vuông quanh tâm theo diện tích, có cỡ tối thiểu dễ nhìn/chạm
+  // Chưa có polygon: tạo ô vuông quanh tâm đúng bằng diện tích (ô nhỏ thì đã có ghim giá để nhìn và chạm)
   function makeSquare(lat, lng, area) {
     const numArea = area != null && Number.isFinite(Number(area)) && Number(area) > 0 ? Number(area) : DEFAULT_AREA_M2;
     const side = Math.min(MAX_SIDE_M, Math.max(MIN_SIDE_M, Math.sqrt(numArea)));
@@ -469,7 +469,15 @@
 
     function updateCaption(geoCount) {
       if (!captionEl) return;
-      captionEl.hidden = !(engine === "3d" && mapReady && geoCount > 0);
+      const loaded = (engine === "3d" && mapReady) || engine === "2d";
+      const approx = currentLots.some((l) => {
+        const g = getLotGeometry(l);
+        return g && !g.fromPolygon;
+      });
+      captionEl.textContent =
+        (engine === "3d" ? "Khối 3D chỉ để đánh dấu vị trí, không phải công trình có thật. " : "") +
+        (approx ? "Vị trí gần đúng, không phải ranh đất chính xác." : "Ranh lô do người đăng vẽ, xem sổ để biết chính xác.");
+      captionEl.hidden = !(loaded && geoCount > 0);
     }
 
     function updateImageryLine() {
@@ -1322,6 +1330,15 @@
         if (!geom) return;
         const lat = validCoord(x.lat, x.lng) ? Number(x.lat) : geom.center[1];
         const lng = validCoord(x.lat, x.lng) ? Number(x.lng) : geom.center[0];
+        if (geom.fromPolygon) {
+          window.L.polygon(geom.ring.map((p) => [p[1], p[0]]), {
+            color: "#fff",
+            weight: 2,
+            fillColor: lotColors(x.status).color,
+            fillOpacity: 0.45,
+            interactive: false,
+          }).addTo(lfLayer);
+        }
         const m = window.L.marker([lat, lng], {
           icon: window.L.divIcon({
             className: "",
@@ -1338,6 +1355,7 @@
 
       if (pts.length > 1) lfMap.fitBounds(pts, { padding: [40, 40], maxZoom: 16, animate: anim });
       else if (pts.length === 1) lfMap.setView(pts[0], 16, { animate: anim });
+      updateCaption(pts.length);
     }
 
     function focusLot2D(id) {

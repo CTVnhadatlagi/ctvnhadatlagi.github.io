@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var API_URL = "https://script.google.com/macros/s/AKfycbw9oO-OhutsVEt3TwVQ56O-YRzeGjk8Oww_WNmMP2sSDjps049c5Jr4GfeQE17TCoW_/exec";
-  var scripts = ["assets/js/map3d.js?v=20261221h", "assets/js/main.js?v=20261221h"];
+  var scripts = ["assets/js/map3d.js?v=20261221i", "assets/js/main.js?v=20261221i"];
   function loadSeq(i) {
     if (i >= scripts.length) return;
     var s = document.createElement("script");

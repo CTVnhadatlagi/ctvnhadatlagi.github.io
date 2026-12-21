@@ -164,7 +164,7 @@
       ? list.map((x) => `
         <button type="button" class="map-item" data-id="${esc(x.id)}">
           <b>${esc(x.title)}</b>
-          <span class="price">${esc(fmtPrice(x.price))}</span><span class="muted">, ${esc(fmtArea(x.area))}, ${esc(x.location)}</span>
+          <span class="price">${esc(fmtPrice(x.price))}</span><span class="muted">, ${esc(fmtArea(x.area))}${x.location ? ", " + esc(x.location) : ""}</span>
         </button>`).join("")
       : `<div class="empty">${total ? "Chưa có lô nào khớp lựa chọn này." : "Lô mới đang được đưa lên dần.<br>Nhắn " + zaloLink("Zalo " + CONTACT.phoneDisplay) + " để hỏi đất đang có nhé."}</div>`;
 
