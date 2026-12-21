@@ -153,7 +153,7 @@
 
     $("#count-text").textContent = total
       ? `${list.length} / ${total} lô đang hiển thị`
-      : `Lô mới đang được cập nhật · Gọi ${CONTACT.phoneDisplay.replace(/ /g, "\u00A0")} để hỏi lô đang có`;
+      : `Đang chọn lọc thêm lô mới · Gọi ${CONTACT.phoneDisplay.replace(/ /g, "\u00A0")} để hỏi đất đang có nhé`;
 
     // Cập nhật khối lô và ghim trên bản đồ
     if (mapCtrl) mapCtrl.setLots(list);
@@ -165,14 +165,14 @@
           <b>${esc(x.title)}</b>
           <span class="price">${esc(fmtPrice(x.price))}</span><span class="muted">, ${esc(fmtArea(x.area))}, ${esc(x.location)}</span>
         </button>`).join("")
-      : `<div class="empty">${total ? "Không có lô phù hợp bộ lọc." : "Chưa có lô đất nào.<br>Gọi <b>" + esc(CONTACT.phoneDisplay) + "</b> để hỏi lô đang có."}</div>`;
+      : `<div class="empty">${total ? "Chưa có lô nào khớp lựa chọn này." : "Lô mới đang được đưa lên dần.<br>Gọi <b>" + esc(CONTACT.phoneDisplay) + "</b> để hỏi đất đang có nhé."}</div>`;
 
     // Lưới thẻ
     $("#grid").innerHTML = list.length
       ? list.map(card).join("")
       : `<div class="placeholder-card">
-           <h3>${total ? "Không tìm thấy lô phù hợp" : "Hỏi trước lô đang bán"}</h3>
-           <p class="muted">${total ? "Thử bỏ bớt điều kiện lọc, hoặc gọi để hỏi lô chưa đăng." : "Hình và vị trí từng lô đang được đưa lên. Gọi để nghe giá và hẹn đi xem ngay."}</p>
+           <h3>${total ? "Chưa có lô nào khớp lựa chọn này" : "Hỏi sớm mấy lô đang có"}</h3>
+           <p class="muted">${total ? "Bạn thử bỏ bớt điều kiện lọc, hoặc gọi hỏi những lô mới chưa kịp đăng lên trang nhé." : "Ảnh thực tế và vị trí từng mảnh đất đang được cập nhật dần. Anh chị cứ gọi hỏi trước, hợp ý thì hẹn ngày ra xem nhé."}</p>
            <p style="margin-top:14px"><a class="btn btn-call" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a></p>
          </div>`;
   }
@@ -215,7 +215,7 @@
     const x = LISTINGS.find((l) => l.id === id);
     if (!x) return;
     const pics = (x.images || []).map((f) => `<img src="${img(f)}" alt="${esc(x.title)}" loading="lazy" decoding="async">`).join("");
-    const msg = `Chào anh Vũ, tôi quan tâm lô ${x.id} - ${x.title}`;
+    const msg = `Chào anh Vũ, mình muốn hỏi thêm về lô ${x.id} (${x.title}) ạ.`;
     $("#modal-body").innerHTML = `
       ${pics ? `<div class="gallery">${pics}</div>` : ""}
       <div class="detail">
@@ -298,18 +298,18 @@
 
   $("#lead-form").onsubmit = (e) => {
     e.preventDefault();
-    const text = `Chào anh Vũ, tôi là ${$("#l-name").value} (${$("#l-phone").value}). Cần tìm: ${$("#l-need").value || "đất La Gi"}`;
+    const text = `Chào anh Vũ, mình là ${$("#l-name").value} (${$("#l-phone").value}). Mình đang tìm ${$("#l-need").value || "đất ở La Gi"} ạ.`;
     const zalo = "https://zalo.me/" + CONTACT.zalo;
     const go = () => { if (!window.open(zalo, "_blank")) location.href = zalo; };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { alert("Đã chép nội dung. Dán vào khung chat Zalo nhé!"); go(); }, () => { alert("Bạn nhắn khu vực và tầm giá cần tìm trong khung chat Zalo nhé."); go(); });
-    else { alert("Bạn nhắn khu vực và tầm giá cần tìm trong khung chat Zalo nhé."); go(); }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => { alert("Đã chép sẵn lời nhắn rồi, bạn chỉ cần dán vào khung chat Zalo là xong nhé!"); go(); }, () => { alert("Mở Zalo lên, bạn cứ nhắn khu vực và tầm tiền đang tìm nhé."); go(); });
+    else { alert("Mở Zalo lên, bạn cứ nhắn khu vực và tầm tiền đang tìm nhé."); go(); }
   };
 
   render();
   const lot = new URLSearchParams(location.search).get("lo");
   if (lot && LISTINGS.some((l) => l.id === lot)) openDetail(lot);
   else if (lot) {
-    $("#count-text").textContent = "Lô " + lot + " không còn đăng. Xem các lô khác bên dưới hoặc gọi để hỏi.";
+    $("#count-text").textContent = "Lô " + lot + " hiện không còn đăng trên trang. Bạn xem thử các lô khác bên dưới hoặc gọi hỏi nhé.";
     $("#ban-do").scrollIntoView();
   }
 })();
