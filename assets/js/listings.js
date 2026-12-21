@@ -6,7 +6,12 @@
       điền thông tin rồi dán vào trong LISTINGS = [ ... ].
    3) Tọa độ (lat, lng): mở Google Maps, nhấn giữ vào vị trí lô đất,
       chép 2 số hiện ra (vd 10.6612, 107.7701).
-   4) Ảnh: chép ảnh vào thư mục assets/img/ rồi ghi tên file vào images.
+   4) Đường viền lô đất (polygon — không bắt buộc): để vẽ đúng hình lô
+      trên bản đồ 3D, mở Google Maps, nhấn giữ từng góc của lô đất rồi
+      chép 2 số (vĩ độ, kinh độ) theo thứ tự đi vòng quanh mép lô (cùng
+      hoặc ngược chiều kim đồng hồ, không đi chéo qua giữa lô). Không
+      cần lặp lại góc đầu tiên. Chưa có thì để null, web tự vẽ ô vuông.
+   5) Ảnh: chép ảnh vào thư mục assets/img/ rồi ghi tên file vào images.
    ========================================================= */
 
 const CONTACT = {
@@ -40,6 +45,7 @@ const LISTINGS = [
     price: 1850000000,                   // giá (đồng). Thỏa thuận thì để null
     location: "Phường La Gi",            // khu vực hiển thị
     lat: 10.6612, lng: 107.7701,         // tọa độ trên bản đồ
+    polygon: null,                       // các góc lô đất đi vòng quanh mép: [[10.6610, 107.7699], [10.6610, 107.7702], [10.6614, 107.7702], [10.6614, 107.7699]] — chưa có thì để null
     legal: "Sổ hồng riêng",              // pháp lý
     status: "Đang bán",                  // Đang bán | Đã cọc | Đã bán
     images: ["lg001-1.jpg"],             // ảnh trong assets/img/

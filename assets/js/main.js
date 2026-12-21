@@ -6,6 +6,24 @@
   const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const scrollToEl = (el, opts = {}) => el && el.scrollIntoView(Object.assign({ behavior: reducedMotion() ? "auto" : "smooth" }, opts));
 
+  // Cuộn khung bản đồ vào giữa vùng hiển thị, trừ thanh đầu trang và thanh gọi dưới màn nhỏ
+  function scrollMapIntoView() {
+    const el = $("#map");
+    if (!el) return;
+    const topbarEl = $("#topbar") || $(".topbar");
+    const callBarEl = $(".call-bar");
+    const topH = topbarEl ? topbarEl.getBoundingClientRect().height : 0;
+    const botH = callBarEl && getComputedStyle(callBarEl).display !== "none" ? callBarEl.getBoundingClientRect().height : 0;
+    const safeTop = topH + 12;
+    const safeBottom = window.innerHeight - botH - 12;
+    const r = el.getBoundingClientRect();
+    if (r.top >= safeTop && r.bottom <= safeBottom) return;
+    const avail = safeBottom - safeTop;
+    const idealTop = avail >= r.height ? safeTop + (avail - r.height) / 2 : safeTop;
+    const targetY = Math.max(0, window.scrollY + r.top - idealTop);
+    window.scrollTo({ top: targetY, behavior: reducedMotion() ? "auto" : "smooth" });
+  }
+
   // ---------- Định dạng ----------
   function fmtPrice(v) {
     if (v == null) return "Thỏa thuận";
@@ -54,38 +72,41 @@
   const typeSel = $("#f-type");
   LAND_TYPES.forEach((t) => typeSel.insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
 
-  // ---------- Bản đồ ----------
+  // ---------- Bản đồ (3D MapLibre, dự phòng Leaflet 2D) ----------
   // Thư viện bản đồ không tải được thì phần còn lại của web vẫn chạy
-  let map = null, layer = null;
-  if (window.L) {
-  map = L.map("map", { scrollWheelZoom: false }).setView([MAP_CENTER.lat, MAP_CENTER.lng], MAP_CENTER.zoom);
-  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/";
-  const tile = (name, opt) => L.tileLayer(ESRI + name + "/MapServer/tile/{z}/{y}/{x}", Object.assign({ maxZoom: 19, maxNativeZoom: 17, attribution: "© Esri" }, opt));
-  const sat = tile("World_Imagery");
-  const roads = tile("Reference/World_Transportation", { zIndex: 5 });
-  const names = tile("Reference/World_Boundaries_and_Places", { zIndex: 6 });
-  const street = tile("World_Street_Map");
-  const MODES = { mix: [sat, roads, names], sat: [sat], map: [street] };
-  function setMode(mode) {
-    [sat, roads, names, street].forEach((l) => map.removeLayer(l));
-    MODES[mode].forEach((l) => l.addTo(map));
-    $$("#map-modes button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+  let mapCtrl = null;
+  try {
+    if (typeof window.createLagiMap === "function") {
+      mapCtrl = window.createLagiMap({
+        sectionEl: $("#ban-do"),
+        mapEl: $("#map"),
+        modesEl: $("#map-modes"),
+        captionEl: $("#map-caption"),
+        imageryEl: $("#map-imagery"),
+        contact: CONTACT,
+        center: MAP_CENTER,
+        fmtPrice,
+        fmtArea,
+        statusClass,
+        esc,
+        reducedMotion,
+        onHighlight: highlight,
+        onOpenDetail: openDetail,
+      });
+    }
+  } catch (_) {
+    mapCtrl = null;
   }
-  $$("#map-modes button").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
-  setMode("mix");
-  map.on("click", () => map.scrollWheelZoom.enable());
-
-  if (CONTACT.office) {
-    L.marker([CONTACT.office.lat, CONTACT.office.lng], {
-      icon: L.divIcon({ className: "", html: '<span class="pin office">Văn phòng</span>' }),
-    }).addTo(map).bindPopup(`<b>${esc(CONTACT.name)}</b><br>${esc(CONTACT.address)}`);
-  }
-  layer = L.layerGroup().addTo(map);
+  if (mapCtrl) {
+    $$("#map-modes button").forEach((b) => (b.onclick = () => mapCtrl.setMode(b.dataset.mode)));
   } else {
     $("#map").innerHTML = '<p class="empty">Chưa tải được bản đồ. Kiểm tra mạng rồi mở lại trang.</p>';
     $("#map-modes").hidden = true;
+    const cap = $("#map-caption");
+    if (cap) cap.hidden = true;
+    const imgNote = $("#map-imagery");
+    if (imgNote) imgNote.hidden = true;
   }
-  const markers = {};
 
   // ---------- Lọc ----------
   function inRange(v, spec) {
@@ -128,28 +149,14 @@
     const mapWrap = $(".map-wrap");
     mapList.hidden = !total;
     if (mapWrap) mapWrap.classList.toggle("solo", !total);
-    if (map) requestAnimationFrame(() => map.invalidateSize());
+    if (mapCtrl) mapCtrl.resize();
 
     $("#count-text").textContent = total
       ? `${list.length} / ${total} lô đang hiển thị`
       : `Lô mới đang được cập nhật · Gọi ${CONTACT.phoneDisplay.replace(/ /g, "\u00A0")} để hỏi lô đang có`;
 
-    // Ghim bản đồ
-    if (layer) layer.clearLayers();
-    Object.keys(markers).forEach((k) => delete markers[k]);
-    const pts = [];
-    list.forEach((x) => {
-      if (!map || x.lat == null || x.lng == null) return;
-      const m = L.marker([x.lat, x.lng], {
-        icon: L.divIcon({ className: "", html: `<span class="pin ${statusClass(x.status)}">${esc(fmtPrice(x.price))}</span>` }),
-      }).addTo(layer);
-      m.bindPopup(`<b>${esc(x.title)}</b><br>${esc(fmtArea(x.area))}, ${esc(fmtPrice(x.price))}<br><a href="#" data-open="${esc(x.id)}">Xem chi tiết</a>`);
-      m.on("click", () => highlight(x.id));
-      markers[x.id] = m;
-      pts.push([x.lat, x.lng]);
-    });
-    if (pts.length > 1) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
-    else if (pts.length === 1) map.setView(pts[0], 16);
+    // Cập nhật khối lô và ghim trên bản đồ
+    if (mapCtrl) mapCtrl.setLots(list);
 
     // Danh sách cạnh bản đồ
     mapList.innerHTML = list.length
@@ -193,7 +200,13 @@
   function highlight(id) {
     $$(".map-item").forEach((el) => el.classList.toggle("active", el.dataset.id === id));
     const el = $(`.map-item[data-id="${CSS.escape(id)}"]`);
-    if (el) scrollToEl(el, { block: "nearest" });
+    const list = $("#map-list");
+    if (el && list) {
+      const lr = list.getBoundingClientRect();
+      const er = el.getBoundingClientRect();
+      if (er.top < lr.top) list.scrollTop += er.top - lr.top;
+      else if (er.bottom > lr.bottom) list.scrollTop += er.bottom - lr.bottom;
+    }
   }
 
   // ---------- Chi tiết (native <dialog> giữ focus và trả focus tự động) ----------
@@ -222,7 +235,7 @@
         <div class="contact-btns">
           <a class="btn btn-call" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a>
           <a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg)}">Nhắn Zalo</a>
-          ${x.lat != null && x.lng != null ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${x.lat},${x.lng}">Chỉ đường</a>` : ""}
+          ${x.lat != null && x.lng != null ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat)},${encodeURIComponent(x.lng)}">Chỉ đường</a>` : ""}
           <button class="btn btn-ghost" type="button" data-share="${esc(x.id)}">Chia sẻ lô này</button>
         </div>
       </div>`;
@@ -259,13 +272,15 @@
     const open = e.target.closest("[data-open]");
     if (open) { e.preventDefault(); openDetail(open.dataset.open); return; }
     const item = e.target.closest(".map-item");
-    if (item && !markers[item.dataset.id]) { openDetail(item.dataset.id); return; }
     if (item) {
-      const m = markers[item.dataset.id];
-      map.setView(m.getLatLng(), 17);
-      m.openPopup();
-      highlight(item.dataset.id);
-      scrollToEl($("#ban-do"));
+      const id = item.dataset.id;
+      if (mapCtrl && mapCtrl.focusLot(id)) {
+        highlight(id);
+        scrollMapIntoView();
+      } else {
+        openDetail(id);
+      }
+      return;
     }
     const sh = e.target.closest("[data-share]");
     if (sh) shareLot(sh);
