@@ -56,7 +56,10 @@ h1 em,h2 em{font-style:italic;font-weight:500;color:var(--gold-dark)}
 .burger[aria-expanded=true] i:last-child{transform:translateY(-3.75px) rotate(-45deg)}
 
 /* Đầu trang */
-.hero{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;align-items:flex-end;color:#fff;overflow:hidden;background:var(--ink)}
+.hero{position:relative;min-height:max(600px,100vh);min-height:max(600px,100svh);display:flex;flex-direction:column;color:#fff;overflow:hidden;background:var(--ink)}
+/* Khoảng trên luôn chừa chỗ cho thanh trên cùng: máy màn thấp thì khối dài ra, chữ không chui xuống dưới thanh */
+.hero::before,.hero::after{content:"";flex:1 1 0}
+.hero::before{min-height:96px}
 .hero-photo{position:absolute;inset:-6% 0 0;background:url(../img/hero.jpg) center/cover no-repeat;transform:translate3d(0,var(--py,0),0) scale(1.08);animation:kb 18s var(--ease) both}
 .hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,11,11,.55) 0%,rgba(15,11,11,.22) 32%,rgba(15,11,11,.3) 62%,rgba(15,11,11,.54) 100%),linear-gradient(90deg,rgba(15,11,11,.46),rgba(15,11,11,.08) 58%,rgba(15,11,11,0))}
 @keyframes kb{from{scale:1.12}to{scale:1}}
@@ -64,8 +67,9 @@ h1 em,h2 em{font-style:italic;font-weight:500;color:var(--gold-dark)}
 @supports ((animation-timeline:scroll()) and (animation-range:0px 100vh)){
   .hero-photo{transform:scale(1.08);animation:kb 18s var(--ease) both,hero-parallax linear both;animation-timeline:auto,scroll(root);animation-range:normal,0px 100vh}
 }
-.hero-inner{position:relative;padding-bottom:clamp(72px,12vh,130px)}
+.hero-inner{position:relative;margin-block:0;padding-bottom:clamp(72px,12vh,130px)}
 .hero .eyebrow,.hero h1,.hero .lead{text-shadow:0 2px 18px rgba(0,0,0,.38)}
+.hero .eyebrow{color:#F6DFB0}
 .hero h1{font-size:clamp(2.55rem,6.2vw,5.4rem);line-height:1.1}
 .hero h1 em{font-style:italic;color:#F6DFB0}
 .lead{max-width:50ch;font-size:clamp(1.02rem,1.35vw,1.16rem);font-weight:400;line-height:1.68;margin-top:22px;opacity:.95}
@@ -387,6 +391,7 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
   .hero-photo{background-image:url(../img/hero-mobile.jpg)}
   .hero-photo::after{background:linear-gradient(180deg,rgba(15,11,11,.52) 0%,rgba(15,11,11,.28) 28%,rgba(15,11,11,.36) 55%,rgba(15,11,11,.46) 100%)}
   .hero-btns .btn{flex:1 1 100%}
+  .hero::before{min-height:84px}
   .hero-inner{padding-bottom:112px}
   .hero-note{left:5%;right:auto;top:auto;bottom:calc(74px + env(safe-area-inset-bottom))}
   .scroll-cue{display:none}
