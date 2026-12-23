@@ -316,6 +316,15 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
 .detail th{color:var(--muted);width:40%}
 .detail .contact-btns{margin-top:18px}
 .detail .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+/* Người liên hệ riêng của lô (cô Hương, hoặc đất chung hiện cả hai) */
+.lot-people{margin-top:22px;padding:18px 20px;background:var(--ivory);border-radius:8px}
+.lot-people h2{font-size:1.15rem;line-height:1.3}
+.lot-person{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding-top:14px}
+.lot-person+.lot-person{margin-top:14px;border-top:1px solid var(--line)}
+.lot-person b{display:block;font-weight:500}
+.lot-person span{display:block;font-size:1.1rem;color:var(--red);white-space:nowrap}
+.lot-actions{display:flex;gap:10px}
+.lot-actions .btn{min-width:96px;padding:0 18px}
 
 .call-bar{display:none}
 :focus-visible{outline:2px solid var(--gold-dark);outline-offset:3px}
@@ -407,6 +416,8 @@ select#sort{font:inherit;font-size:.92rem;height:46px;padding:0 18px;border:1px 
   .service-person+.service-person{padding-top:22px;border-top:1px solid var(--line-d)}
   .service-actions{flex:1 1 100%}
   .service-actions .btn{flex:1;min-width:0}
+  .lot-actions{flex:1 1 100%}
+  .lot-actions .btn{flex:1;min-width:0}
   .article-main{padding:calc(64px + 32px) 0 60px}
   .article-more-list{grid-template-columns:1fr}
   .article-cta-btns .btn{flex:1 1 180px;padding:0 18px}

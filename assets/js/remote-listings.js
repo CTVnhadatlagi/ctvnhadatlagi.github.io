@@ -1,9 +1,9 @@
-/* Lấy thêm lô đất bác Vũ nhập qua form (/nhap/) từ Google Sheet, gộp vào LISTINGS,
+/* Lấy thêm lô đất bác Vũ và cô Hương nhập qua form (/nhap/) từ Google Sheet, gộp vào LISTINGS,
    rồi mới nạp bản đồ và danh sách. Mạng chậm quá 5 giây thì cứ hiện những lô có sẵn. */
 (function () {
   "use strict";
   var API_URL = "https://script.google.com/macros/s/AKfycbw9oO-OhutsVEt3TwVQ56O-YRzeGjk8Oww_WNmMP2sSDjps049c5Jr4GfeQE17TCoW_/exec";
-  var scripts = ["assets/js/map3d.js?v=20261222a", "assets/js/main.js?v=20261222a"];
+  var scripts = ["assets/js/map3d.js?v=20261222a", "assets/js/main.js?v=20261223a"];
   function loadSeq(i) {
     if (i >= scripts.length) return;
     var s = document.createElement("script");

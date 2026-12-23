@@ -12,6 +12,9 @@
       hoặc ngược chiều kim đồng hồ, không đi chéo qua giữa lô). Không
       cần lặp lại góc đầu tiên. Chưa có thì để null, web tự vẽ ô vuông.
    5) Ảnh: chép ảnh vào thư mục assets/img/ rồi ghi tên file vào images.
+   6) Người liên hệ của từng lô (contact): "vu" = bác Vũ (mặc định),
+      "huong" = chỉ cô Hương, "ca_hai" = đất chung, hiện cả hai người.
+      Đổi tên hay số thì sửa trong PEOPLE.
    ========================================================= */
 
 const CONTACT = {
@@ -23,6 +26,17 @@ const CONTACT = {
   address: "Tổ dân phố Tân Bình, phường La Gi, tỉnh Lâm Đồng",
   // Tọa độ văn phòng. Để null nếu chưa muốn hiện ghim văn phòng trên bản đồ.
   office: null, // vd: { lat: 10.6600, lng: 107.7700 }
+};
+
+// Người liên hệ của từng lô đất
+const PEOPLE = {
+  vu: { name: CONTACT.name, greet: "anh Vũ", phone: CONTACT.phone, phoneDisplay: CONTACT.phoneDisplay, zalo: CONTACT.zalo },
+  huong: { name: "Nguyễn Thị Hương", greet: "cô Hương", phone: "0987402944", phoneDisplay: "0987 402 944", zalo: "0987402944" },
+};
+const LOT_CONTACTS = {
+  vu: [PEOPLE.vu],
+  huong: [PEOPLE.huong],
+  ca_hai: [PEOPLE.vu, PEOPLE.huong],
 };
 
 // Tâm bản đồ mặc định: khu vực La Gi
@@ -50,6 +64,7 @@ const LISTINGS = [
     status: "Đang bán",                  // Đang bán | Đã cọc | Đã bán
     images: ["lg001-1.jpg"],             // ảnh trong assets/img/
     description: "Đường nhựa 12m, gần biển, khu dân cư đông.",
-    featured: true                       // true = nổi bật
+    featured: true,                      // true = nổi bật
+    contact: "vu"                        // người liên hệ: vu | huong | ca_hai
   },
 ----------------------------------------------------------- */

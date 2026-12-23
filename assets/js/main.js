@@ -216,7 +216,10 @@
     const x = LISTINGS.find((l) => l.id === id);
     if (!x) return;
     const pics = (x.images || []).map((f) => `<img src="${img(f)}" alt="${esc(x.title)}" loading="lazy" decoding="async">`).join("");
-    const msg = `Chào anh Vũ, mình muốn hỏi thêm về lô ${x.id} (${x.title}) ạ.`;
+    const people = LOT_CONTACTS[x.contact] || LOT_CONTACTS.vu;
+    const msg = (p) => `Chào ${p.greet}, mình muốn hỏi thêm về lô ${x.id} (${x.title}) ạ.`;
+    // Lô của riêng bác Vũ giữ nút như cũ; lô của cô Hương hoặc đất chung thì ghi rõ từng người
+    const onlyVu = people.length === 1 && people[0] === PEOPLE.vu;
     $("#modal-body").innerHTML = `
       ${pics ? `<div class="gallery">${pics}</div>` : ""}
       <div class="detail">
@@ -233,9 +236,19 @@
           <tr><th scope="row">Pháp lý</th><td>${esc(x.legal || "Liên hệ")}</td></tr>
         </table>
         <p>${esc(x.description)}</p>
+        ${onlyVu ? "" : `<div class="lot-people">
+          <h2>${people.length > 1 ? "Hỏi lô này, gặp ai cũng được" : "Liên hệ hỏi lô này"}</h2>
+          ${people.map((p) => `<div class="lot-person">
+            <p><b>${esc(p.name)}</b><span>${esc(p.phoneDisplay)}</span></p>
+            <div class="lot-actions">
+              <a class="btn btn-zalo" href="https://zalo.me/${esc(p.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg(p))}" aria-label="Nhắn Zalo ${esc(p.name)}">Zalo</a>
+              <a class="btn btn-primary" href="tel:${esc(p.phone)}" aria-label="Gọi ${esc(p.name)}, ${esc(p.phoneDisplay)}">Gọi</a>
+            </div>
+          </div>`).join("")}
+        </div>`}
         <div class="contact-btns">
-          <a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg)}">Nhắn Zalo hỏi lô này</a>
-          <a class="btn btn-ghost" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a>
+          ${onlyVu ? `<a class="btn btn-zalo" href="https://zalo.me/${esc(CONTACT.zalo)}" target="_blank" rel="noopener" data-copy="${esc(msg(people[0]))}">Nhắn Zalo hỏi lô này</a>
+          <a class="btn btn-ghost" href="tel:${esc(CONTACT.phone)}">Gọi ${esc(CONTACT.phoneDisplay)}</a>` : ""}
           ${x.lat != null && x.lng != null ? `<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(x.lat)},${encodeURIComponent(x.lng)}">Chỉ đường</a>` : ""}
           <button class="btn btn-ghost" type="button" data-share="${esc(x.id)}">Chia sẻ lô này</button>
         </div>

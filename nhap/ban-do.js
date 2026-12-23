@@ -151,6 +151,7 @@
 
   /* ---- Bản đồ ---- */
   window.BanDoNhap=function(o){
+    var say=o.say||function(s){return s}; // đổi cách xưng hô theo người nhập
     var map=null,opening=null,pin=null,pts=[],drawing=false,dots=[],shape=null,L;
     function emit(){o.onChange({pin:pin,polygon:good(pts)?pts.map(function(p){return [r6(p[0]),r6(p[1])]}):null})}
     var pinMk=null;
@@ -175,7 +176,7 @@
         else if(!good(pts))t="Đường ranh đang cắt chéo nhau. Bác kéo lại các góc, hoặc bấm Vẽ lại.";
         else t="Ranh có "+pts.length+" góc, khoảng "+Math.round(areaM2(pts)).toLocaleString("vi-VN")+" m². Góc nào lệch thì kéo lại cho đúng.";
       }else t=pin?"Ghim đỏ lệch chỗ thì bác kéo nó về đúng lô đất.":"Bác chạm vào chỗ lô đất trên bản đồ.";
-      o.info.textContent=t;
+      o.info.textContent=say(t);
       o.tools.style.display=drawing||pts.length?"":"none";
       o.draw.style.display=drawing||pts.length?"none":"";
       o.done.style.display=drawing&&good(pts)?"":"none";
@@ -217,7 +218,7 @@
           render();emit();
         });
         opening=null;render();look();
-      }).catch(function(){opening=null;o.info.textContent="Chưa mở được bản đồ. Bác kiểm tra mạng rồi bấm lại nhé."});
+      }).catch(function(){opening=null;o.info.textContent=say("Chưa mở được bản đồ. Bác kiểm tra mạng rồi bấm lại nhé.")});
       return opening;
     }
     function setPin(p,keep){pin=p;if(!keep)pts=[];drawing=false;render();look();emit();return open()}

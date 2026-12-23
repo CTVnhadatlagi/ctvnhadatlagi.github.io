@@ -85,24 +85,54 @@ pre{white-space:pre-wrap;font:400 .92rem/1.55 var(--sans);background:var(--ivory
 html:not(.mo) main,html:not(.mo) .send,html:not(.mo) header p{display:none}
 #khoa{display:none;max-width:560px;margin:auto;padding:32px 20px}
 html.khoa #khoa{display:block}
+/* Link của mẹ (html.me): chữ to hơn, ít ô hơn; ô ít dùng (.phu) nằm sau nút "Ghi thêm chi tiết" */
+#cuaAi,#moThem,.cua-me,html.me .cua-bac{display:none}
+html.me .cua-me{display:inline}
+html.me #cuaAi{display:block}
+html.me:not(.du) .phu{display:none}
+html.me:not(.du) #moThem{display:flex;margin-top:16px}
+html.me body{font-size:19px}
+html.me input[type=text],html.me input[type=url],html.me textarea,html.me select{font-size:19px;padding:15px 16px}
+html.me label.f{font-size:1.05rem}
+html.me .hint,html.me .mapinfo,html.me .gps-ok{font-size:1rem}
+html.me .chips label{min-height:52px;font-size:1.05rem}
+html.me .btn{min-height:60px;font-size:1.1rem}
+.chon{display:grid;gap:10px}
+.chon input{position:absolute;opacity:0;pointer-events:none}
+.chon label{display:block;padding:16px 16px 16px 56px;position:relative;border:2px solid var(--line);border-radius:14px;cursor:pointer;background:#fff}
+.chon label b{display:block;font-weight:600;font-size:1.1rem;line-height:1.35}
+.chon label span{display:block;color:var(--muted);font-size:.95rem;margin-top:2px}
+.chon label::before{content:"";position:absolute;left:16px;top:18px;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:#fff}
+.chon input:checked+label{border-color:var(--red);background:#FDF3F2}
+.chon input:checked+label::before{border:8px solid var(--red)}
+.chon input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
 </style>
 <script>
 (function(){
-  var H="1fd4765c0f72ffa35a4d61347ff8bbe74540ad404b5a4f5aa78e7841006af69c",K="ctv-nhap-ma",root=document.documentElement;
+  // Mỗi người một link: mã sau dấu # cho biết ai đang nhập
+  var H={"1fd4765c0f72ffa35a4d61347ff8bbe74540ad404b5a4f5aa78e7841006af69c":"vu","b9924c1ec5fecf1f0431e059d32cd84a2d30614e3c1e49ac79487e96c1110502":"huong"};
+  var K="ctv-nhap-ma",root=document.documentElement;
   if(location.protocol==="http:"&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){location.protocol="https:";return}
   var saved="";try{saved=localStorage.getItem(K)||""}catch(e){}
   function check(k){
-    if(!k||!window.crypto||!crypto.subtle)return Promise.resolve(false);
+    if(!k||!window.crypto||!crypto.subtle)return Promise.resolve("");
     return crypto.subtle.digest("SHA-256",new TextEncoder().encode(k)).then(function(b){
-      return [].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")===H;
+      return H[[].map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join("")]||"";
     });
   }
   function run(){
     var k=location.hash.slice(1);
-    check(k).then(function(ok){
-      if(ok){try{localStorage.setItem(K,k)}catch(e){}return true}
-      return check(saved);
-    }).then(function(ok){root.classList.toggle("mo",ok);root.classList.toggle("khoa",!ok)});
+    check(k).then(function(ai){
+      if(ai){try{localStorage.setItem(K,k)}catch(e){}return ai}
+      k=saved;return check(saved);
+    }).then(function(ai){
+      if(ai&&window.NHAP){if(window.NHAP.ai!==ai)location.reload();return} // đổi sang link của người khác
+      root.classList.toggle("mo",!!ai);root.classList.toggle("khoa",!ai);
+      if(!ai)return;
+      root.classList.toggle("me",ai==="huong");
+      window.NHAP={ai:ai,key:k};
+      document.dispatchEvent(new Event("nhap-mo"));
+    });
   }
   window.addEventListener("hashchange",run);run();
 })();
@@ -114,10 +144,21 @@ html.khoa #khoa{display:block}
   <h1 id="top-title">Nhập lô đất mới</h1>
   <p id="top-sub">Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới là lô tự hiện lên web.</p>
 </header>
-<p id="khoa">Trang này dành riêng cho bác Vũ. Bác mở lại bằng đúng đường link Huy đã gửi nhé.</p>
+<p id="khoa">Trang này chỉ dành cho người nhà nhập đất. Mở lại bằng đúng đường link Huy đã gửi nhé.</p>
 
 <main>
 <form id="f" novalidate>
+  <section class="card" id="cuaAi">
+    <h2>Đất này của ai?</h2>
+    <div class="chon" role="radiogroup" aria-label="Đất này của ai?">
+      <input type="radio" name="lienHe" id="lh-huong" value="huong">
+      <label for="lh-huong"><b>Đất của riêng mẹ</b><span>Trên web chỉ hiện số của mẹ: 0987 402 944</span></label>
+      <input type="radio" name="lienHe" id="lh-ca-hai" value="ca_hai">
+      <label for="lh-ca-hai"><b>Đất chung với bác Vũ</b><span>Trên web hiện cả hai số: mẹ và bác Vũ</span></label>
+    </div>
+    <div class="err" id="err-lienhe">Mẹ chọn giúp đất này của riêng mẹ hay đất chung nhé.</div>
+  </section>
+
   <section class="card">
     <h2><b>1</b> Lô đất</h2>
     <label class="f" for="title">Tên lô đất</label>
@@ -135,8 +176,10 @@ html.khoa #khoa{display:block}
       </select>
     </div>
 
-    <label class="f" for="front">Mặt tiền <small>(mét, không có thì bỏ trống)</small></label>
+    <div class="phu">
+    <label class="f" for="front" style="margin-top:14px">Mặt tiền <small>(mét, không có thì bỏ trống)</small></label>
     <input type="text" id="front" name="front" inputmode="decimal" autocomplete="off" placeholder="VD: 5">
+    </div>
   </section>
 
   <section class="card">
@@ -164,7 +207,7 @@ html.khoa #khoa{display:block}
     <div class="bando" id="bando" style="display:none">
       <div id="map" role="application" aria-label="Bản đồ chọn vị trí lô đất"></div>
       <p class="mapinfo" id="mapInfo" aria-live="polite"></p>
-      <button type="button" class="btn btn-line btn-s" id="drawRing">Vẽ ranh lô (không bắt buộc)</button>
+      <button type="button" class="btn btn-line btn-s phu" id="drawRing">Vẽ ranh lô (không bắt buộc)</button>
       <div class="tools" id="ringTools" style="display:none">
         <button type="button" class="btn btn-red wide" id="ringDone">Xong ranh lô</button>
         <button type="button" class="btn btn-line" id="ringUndo">Xóa góc cuối</button>
@@ -172,13 +215,17 @@ html.khoa #khoa{display:block}
         <button type="button" class="btn btn-line wide" id="ringCancel">Bỏ ranh, chỉ dùng ghim</button>
       </div>
     </div>
+    <div class="err" id="err-vitri">Lô chưa có vị trí nên chưa hiện trên web được. Mẹ bấm "Chọn trên bản đồ" rồi chạm vào chỗ lô đất nhé. Nếu chưa biết chỗ, cứ bấm nút đỏ lần nữa để gửi trước, Huy thêm vị trí sau.</div>
+    <div class="phu">
     <p class="hint">Hoặc mở Google Maps, nhấn giữ vào lô đất, bấm Chia sẻ, chép đường link rồi dán vào ô dưới.</p>
     <input type="url" id="maps" name="maps" placeholder="Dán link Google Maps (nếu có)" style="margin-top:8px" autocomplete="off">
+    </div>
   </section>
 
   <section class="card">
     <h2><b>4</b> Giấy tờ</h2>
     <div class="chips" id="legal"></div>
+    <div class="phu">
     <label class="f" style="margin-top:14px">Tình trạng</label>
     <div class="chips" id="statusChips"></div>
 
@@ -192,6 +239,7 @@ html.khoa #khoa{display:block}
     <div class="sodoc" id="soDoc" style="display:none" aria-live="polite"><span id="soMsg"></span>
       <button type="button" class="btn btn-red btn-s" id="soUse" style="display:none">Vẽ ranh theo sổ</button>
     </div>
+    </div>
   </section>
 
   <section class="card">
@@ -200,7 +248,7 @@ html.khoa #khoa{display:block}
       <button type="button" class="btn btn-line" tabindex="-1">📷 Chọn ảnh hoặc chụp ảnh</button>
       <input type="file" id="files" accept="image/*" multiple aria-label="Chọn ảnh lô đất">
     </div>
-    <p class="hint">Nên có 3 đến 6 ảnh: mặt đường, toàn lô, xung quanh. Ảnh sổ thì để ở mục 4, đừng để ở đây.</p>
+    <p class="hint">Nên có 3 đến 6 ảnh: mặt đường, toàn lô, xung quanh. <span class="cua-bac">Ảnh sổ thì để ở mục 4, đừng để ở đây.</span><span class="cua-me">Đừng chọn ảnh sổ hồng ở đây, vì ảnh này ai cũng xem được.</span></p>
     <div class="photos" id="photos"></div>
   </section>
 
@@ -208,6 +256,7 @@ html.khoa #khoa{display:block}
     <h2><b>6</b> Ghi chú thêm</h2>
     <textarea id="description" name="description" placeholder="VD: Đường nhựa 12m, cách biển 500m, khu dân cư đông, có điện nước."></textarea>
   </section>
+  <button type="button" class="btn btn-line" id="moThem">Ghi thêm chi tiết khác</button>
 </form>
 
 <section id="posted" class="card" aria-live="polite" style="display:none">
@@ -248,15 +297,23 @@ html.khoa #khoa{display:block}
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="ban-do.js?v=20261222a"></script>
+<script src="ban-do.js?v=20261223a"></script>
 
 <script>
 (function(){
   "use strict";
+  function batDau(){
+  var LA_ME=window.NHAP.ai==="huong";
+  // Chữ trong trang viết cho bác Vũ; mẹ mở thì đổi "bác" thành "mẹ", trừ chỗ nói về bác Vũ
+  function xung(s){return LA_ME?String(s).replace(/Bác(?! Vũ)/g,"Mẹ").replace(/bác(?! Vũ)/g,"mẹ"):s}
+  if(LA_ME){
+    var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),nd;
+    while((nd=w.nextNode()))if(!/^(SCRIPT|STYLE)$/.test(nd.parentNode.nodeName)&&/bác/i.test(nd.data))nd.data=xung(nd.data);
+  }
   var TYPES=["Đất ở (ODT)","Đất vườn / CLN","Đất nông nghiệp","Đất ven biển","Nhà + đất"];
   var LEGAL=["Sổ hồng riêng","Sổ chung","Đang làm sổ","Giấy tay"];
   var STATUS=["Đang bán","Đã cọc","Đã bán"];
-  var KEY="ctv-nhap-lo-v1";
+  var KEY=LA_ME?"ctv-nhap-lo-me-v1":"ctv-nhap-lo-v1";
   var $=function(id){return document.getElementById(id)};
   var photos=[]; // {name, blob, url}
   var so=[];     // ảnh sổ, như photos
@@ -275,7 +332,7 @@ html.khoa #khoa{display:block}
   chips($("legal"),"legal",LEGAL,"radio");
   chips($("statusChips"),"status",STATUS,"radio","Đang bán");
 
-  function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2600)}
+  function toast(m){var t=$("toast");t.textContent=xung(m);t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2600)}
   function val(n){var el=document.querySelector('[name="'+n+'"]:checked');return el?el.value:""}
   function num(s){s=String(s||"").trim().replace(/\s/g,"");if(!s)return null;
     // chấp nhận 1,85 hoặc 1.85; 1.500 hoặc 1.500,5 (dấu chấm ngăn nghìn kiểu VN)
@@ -289,7 +346,7 @@ html.khoa #khoa{display:block}
   var FIELDS=["title","area","areaUnit","front","price","priceUnit","location","maps","description"];
   function save(){
     var d={};FIELDS.forEach(function(k){d[k]=$(k).value});
-    d.deal=$("deal").checked;d.type=val("type");d.legal=val("legal");d.status=val("status");d.gps=gps;d.poly=poly;
+    d.deal=$("deal").checked;d.type=val("type");d.legal=val("legal");d.status=val("status");d.lienHe=val("lienHe");d.gps=gps;d.poly=poly;
     try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}
   }
   function load(){
@@ -297,19 +354,23 @@ html.khoa #khoa{display:block}
     if(!d)return;
     FIELDS.forEach(function(k){if(d[k]!=null)$(k).value=d[k]});
     $("deal").checked=!!d.deal;
-    ["type","legal","status"].forEach(function(n){if(d[n]){var el=document.querySelector('[name="'+n+'"][value="'+d[n]+'"]');if(el)el.checked=true}});
+    if(d.front||d.maps||d.poly||(d.status&&d.status!=="Đang bán"))document.documentElement.classList.add("du");
+    ["type","legal","status","lienHe"].forEach(function(n){if(d[n]){var el=document.querySelector('[name="'+n+'"][value="'+d[n]+'"]');if(el)el.checked=true}});
     if(d.gps){gps=d.gps;poly=d.poly||null;showGps();bando.restore([gps.lat,gps.lng],poly)}
     syncDeal();
   }
   $("f").addEventListener("input",save);$("f").addEventListener("change",save);
+  $("moThem").addEventListener("click",function(){document.documentElement.classList.add("du");$("front").scrollIntoView({block:"center",behavior:"smooth"})});
+  $("cuaAi").addEventListener("change",function(){$("err-lienhe").classList.remove("show")});
 
   function syncDeal(){var on=$("deal").checked;$("price").disabled=on;$("priceUnit").disabled=on}
   $("deal").addEventListener("change",syncDeal);
 
   /* ---- GPS ---- */
   function showGps(){var o=$("gpsOk");if(!gps){o.classList.remove("show");return}
+    $("err-vitri").classList.remove("show");
     o.textContent="✓ Đã có vị trí"+(poly?" và ranh lô "+poly.length+" góc":"")+" ("+gps.lat.toFixed(5)+", "+gps.lng.toFixed(5)+").";o.classList.add("show")}
-  var bando=window.BanDoNhap({wrap:$("bando"),map:$("map"),info:$("mapInfo"),draw:$("drawRing"),tools:$("ringTools"),
+  var bando=window.BanDoNhap({say:xung,wrap:$("bando"),map:$("map"),info:$("mapInfo"),draw:$("drawRing"),tools:$("ringTools"),
     done:$("ringDone"),undo:$("ringUndo"),redo:$("ringRedo"),cancel:$("ringCancel"),
     onChange:function(s){
       poly=s.polygon;
@@ -369,7 +430,7 @@ html.khoa #khoa{display:block}
 
   /* ---- Ảnh sổ: đọc bảng tọa độ ngay trên máy để gợi ý ranh ---- */
   var soRing=null,soJob=0;
-  function soSay(m,btn){$("soDoc").style.display=m?"":"none";$("soMsg").textContent=m;$("soUse").style.display=btn?"":"none"}
+  function soSay(m,btn){$("soDoc").style.display=m?"":"none";$("soMsg").textContent=xung(m);$("soUse").style.display=btn?"":"none"}
   function areaHint(){var a=num($("area").value),u=$("areaUnit").value;return a==null||u==="sào"?null:u==="ha"?a*10000:a}
   $("soFiles").addEventListener("change",function(){
     var list=[].slice.call(this.files||[]);this.value="";
@@ -397,7 +458,8 @@ html.khoa #khoa{display:block}
   function fmtNum(n){return String(n).replace(".",",")}
   function compose(){
     var t=$("title").value.trim(),area=num($("area").value),front=num($("front").value),price=num($("price").value);
-    var L=["🏡 LÔ ĐẤT MỚI (bác Vũ gửi)"];
+    var L=["🏡 LÔ ĐẤT MỚI ("+(LA_ME?"mẹ":"bác Vũ")+" gửi)"];
+    if(LA_ME)L.push("Liên hệ: "+(val("lienHe")==="ca_hai"?"đất chung, để số mẹ và bác Vũ":"đất của mẹ, chỉ để số mẹ"));
     L.push("Tên: "+(t||"(chưa ghi)"));
     if(val("type"))L.push("Loại: "+val("type"));
     if(area!=null)L.push("Diện tích: "+fmtNum(area)+" "+$("areaUnit").value);
@@ -419,7 +481,9 @@ html.khoa #khoa{display:block}
     return Promise.resolve();
   }
 
+  var nhacViTri=false; // đã nhắc thiếu vị trí một lần thì lần sau cho gửi luôn
   $("go").addEventListener("click",function(){
+    if(LA_ME&&!val("lienHe")){$("err-lienhe").classList.add("show");$("cuaAi").scrollIntoView({block:"center",behavior:"smooth"});return}
     if(!$("title").value.trim()&&!$("location").value.trim()){
       $("err-title").classList.add("show");$("title").focus();return;
     }
@@ -428,6 +492,7 @@ html.khoa #khoa{display:block}
     if($("front").value.trim()&&num($("front").value)===null){toast("Mặt tiền chưa đúng dạng số (VD: 5 hoặc 5,5).");$("front").focus();return}
     if(!$("deal").checked&&$("price").value.trim()&&num($("price").value)===null){toast("Giá bán chưa đúng dạng số (VD: 1,85 hoặc 850).");$("price").focus();return}
     if(bando.unfinished()){toast("Ranh lô chưa xong. Bác vẽ tiếp hoặc bấm Bỏ ranh nhé.");$("bando").scrollIntoView({block:"center"});return}
+    if(LA_ME&&!gps&&!$("maps").value.trim()&&!nhacViTri){nhacViTri=true;$("err-vitri").classList.add("show");$("err-vitri").scrollIntoView({block:"center",behavior:"smooth"});return}
     var bytes=photos.concat(so).reduce(function(s,p){return s+p.blob.size},0)*4/3;
     if(bytes>19e6){toast("Nhiều ảnh quá, gửi không nổi. Bác bỏ bớt vài ảnh nhé.");return}
     if(API_URL.indexOf("https://")===0){publish();return}
@@ -435,12 +500,12 @@ html.khoa #khoa{display:block}
     $("s2").style.display=photos.length+so.length?"":"none";
     $("s1").classList.remove("ok");$("s2").classList.remove("ok");
     $("f").style.display="none";$("sendBar").style.display="none";
-    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent="Còn 1 bước nữa thôi bác.";
+    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent=xung("Còn 1 bước nữa thôi bác.");
     $("done").classList.add("show");window.scrollTo(0,0);
   });
   $("back").addEventListener("click",function(){
     $("done").classList.remove("show");$("f").style.display="";$("sendBar").style.display="";
-    $("top-title").textContent="Nhập lô đất mới";$("top-sub").textContent="Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới là lô tự hiện lên web.";
+    $("top-title").textContent="Nhập lô đất mới";$("top-sub").textContent=xung("Bác điền những gì bác biết, chỗ nào chưa rõ thì bỏ trống. Xong bấm nút đỏ ở dưới là lô tự hiện lên web.");
   });
   $("newOne").addEventListener("click",function(){
     try{localStorage.removeItem(KEY)}catch(e){}
@@ -470,9 +535,8 @@ html.khoa #khoa{display:block}
   var API_URL="https://script.google.com/macros/s/AKfycbw9oO-OhutsVEt3TwVQ56O-YRzeGjk8Oww_WNmMP2sSDjps049c5Jr4GfeQE17TCoW_/exec";
   function b64(blob){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.readAsDataURL(blob)})}
   function payload(){
-    var key="";try{key=location.hash.slice(1)||localStorage.getItem("ctv-nhap-ma")||""}catch(e){key=location.hash.slice(1)}
     return Promise.all(photos.concat(so).map(function(p){return b64(p.blob)})).then(function(all){var list=all.slice(0,photos.length);return {
-      key:key,title:$("title").value.trim(),type:val("type"),area:num($("area").value),areaUnit:$("areaUnit").value,
+      key:window.NHAP.key,lienHe:LA_ME?val("lienHe"):"vu",title:$("title").value.trim(),type:val("type"),area:num($("area").value),areaUnit:$("areaUnit").value,
       front:num($("front").value),price:num($("price").value),priceUnit:$("priceUnit").value,deal:$("deal").checked,
       location:$("location").value.trim(),lat:gps?gps.lat:null,lng:gps?gps.lng:null,maps:$("maps").value.trim(),
       legal:val("legal"),status:val("status")||"Đang bán",description:$("description").value.trim(),photos:list,polygon:poly,soHong:all.slice(photos.length)}})
@@ -480,9 +544,9 @@ html.khoa #khoa{display:block}
   var publishing=false;
   function showZalo(failed){
     $("posted").style.display="none";
-    $("doneTitle").textContent=failed?"Chưa đăng thẳng lên web được":"Gần xong rồi bác ơi";
-    $("doneSub").textContent=failed?"Mạng yếu hoặc có lỗi. Bác gửi qua Zalo cho Huy theo 2 bước dưới đây nhé:":"Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.";
-    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent="Còn 1 bước nữa thôi bác.";
+    $("doneTitle").textContent=xung(failed?"Chưa đăng thẳng lên web được":"Gần xong rồi bác ơi");
+    $("doneSub").textContent=xung(failed?"Mạng yếu hoặc có lỗi. Bác gửi qua Zalo cho Huy theo 2 bước dưới đây nhé:":"Gửi 2 lần qua Zalo cho Huy: một lần chữ, một lần ảnh.");
+    $("top-title").textContent="Gửi cho Huy";$("top-sub").textContent=xung("Còn 1 bước nữa thôi bác.");
     $("preview").textContent=compose();
     $("s2").style.display=photos.length+so.length?"":"none";
     $("s1").classList.remove("ok");$("s2").classList.remove("ok");
@@ -493,7 +557,7 @@ html.khoa #khoa{display:block}
     publishing=true;
     $("postedOk").style.display="none";
     $("postedTitle").textContent="Đang đăng lên web…";
-    $("postedMsg").textContent="Bác chờ chút, đang gửi ảnh. Đừng tắt trang nhé.";
+    $("postedMsg").textContent=xung("Bác chờ chút, đang gửi ảnh. Đừng tắt trang nhé.");
     $("f").style.display="none";$("sendBar").style.display="none";$("posted").style.display="";
     $("top-title").textContent="Đăng lô đất";$("top-sub").textContent="";window.scrollTo(0,0);
     payload().then(function(d){
@@ -502,7 +566,7 @@ html.khoa #khoa{display:block}
       publishing=false;
       if(!r||!r.ok)throw new Error(r&&r.error||"loi");
       try{localStorage.removeItem(KEY)}catch(e){}
-      $("postedTitle").textContent="Xong rồi bác ơi! Lô "+r.id+" đã lên web";
+      $("postedTitle").textContent=xung("Xong rồi bác ơi! Lô ")+r.id+(r.hasLocation?" đã lên web":" đã gửi");
       $("postedMsg").textContent="Khoảng 2 phút nữa mở web là thấy."+(r.hasLocation?"":" Lô này chưa có vị trí nên chưa hiện trên web, Huy thêm vị trí xong là hiện.");
       $("viewLot").href="/?lo="+encodeURIComponent(r.id);$("postedOk").style.display="";
     }).catch(function(){
@@ -513,6 +577,8 @@ html.khoa #khoa{display:block}
   $("newOne2").addEventListener("click",function(){location.reload()});
 
   load();
+  }
+  if(window.NHAP)batDau();else document.addEventListener("nhap-mo",batDau,{once:true});
 })();
 </script>
 </body>
